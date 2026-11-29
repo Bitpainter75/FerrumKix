@@ -707,8 +707,8 @@
   <data name="Grau_hell_d6f8b3ae" xml:space="preserve">
     <value>Šedý světlý</value>
   </data>
-  <data name="Dunkel_und_zwei_graue_Abstufungen_Die_Wahl_wirkt_50868817" xml:space="preserve">
-    <value>Tmavý a dva odstíny šedé. Volba se projeví ihned a platí pro okno, seznam i zápatí.</value>
+  <data name="Dunkel_zwei_graue_Abstufungen_und_Blaugrau_Die_W_7b9f2525" xml:space="preserve">
+    <value>Tmavý, dva odstíny šedé a modrošedá. Volba se projeví ihned a platí pro okno, seznam i zápatí.</value>
   </data>
   <data name="Titel_umwandeln_7b44db72" xml:space="preserve">
     <value>Převést skladbu</value>
@@ -818,5 +818,8 @@
   </data>
   <data name="Als_schmale_Leiste_anzeigen_2b395188" xml:space="preserve">
     <value>Zobrazit jako úzkou lištu</value>
+  </data>
+  <data name="Blaugrau_0afc4d12" xml:space="preserve">
+    <value>Modrošedá</value>
   </data>
 </root>

@@ -895,8 +895,8 @@
   <data name="Grau_hell_d6f8b3ae" xml:space="preserve">
     <value>Gray light</value>
   </data>
-  <data name="Dunkel_und_zwei_graue_Abstufungen_Die_Wahl_wirkt_50868817" xml:space="preserve">
-    <value>Dark and two shades of gray. The choice takes effect at once and applies to the window, the list and the footer.</value>
+  <data name="Dunkel_zwei_graue_Abstufungen_und_Blaugrau_Die_W_7b9f2525" xml:space="preserve">
+    <value>Dark, two shades of gray and blue gray. The choice takes effect at once and applies to the window, the list and the footer.</value>
   </data>
   <data name="Titel_umwandeln_7b44db72" xml:space="preserve">
     <value>Convert track</value>
@@ -1049,5 +1049,8 @@
   </data>
   <data name="Als_schmale_Leiste_anzeigen_2b395188" xml:space="preserve">
     <value>Show as a slim bar</value>
+  </data>
+  <data name="Blaugrau_0afc4d12" xml:space="preserve">
+    <value>Blue gray</value>
   </data>
 </root>

@@ -87,6 +87,8 @@
   and place. FerrumKix remembers where the bar was and starts again the way it was closed. Under
   Wayland, where the bar lands and whether it stays on top is up to the compositor.
   A thin frame in the accent colour sets the bar apart from whatever lies behind it.
+- A fourth appearance, Blue gray, as in FerrumPix: a dark gray with a cool blue tint, lighter than
+  Dark and bluer than Gray dark. It is chosen under Settings like the other three.
 - In the Lyrion browser, clicking the artist on an album tile always switches to Artist/Year and
   shows all albums of that artist, also when "Recently added" was selected before, which only
   holds the newest albums.

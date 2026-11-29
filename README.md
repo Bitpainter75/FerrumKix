@@ -83,8 +83,8 @@ The button next to the volume shrinks FerrumKix to a slim bar: cover, transport,
 
 ## Settings
 
-Appearance (dark, gray dark or gray light), accent colour, font size, language, the side of the
-window buttons (following the desktop by default), the blurred cover background, the width of the
+Appearance (dark, gray dark, gray light or blue gray), accent colour, font size, language, the
+side of the window buttons (following the desktop by default), the blurred cover background, the width of the
 cover column, gapless playback, volume leveling (ReplayGain) with a preamp, and resuming on start are all
 configurable. The tag editor and Lyrion browser also keep their own defaults; entering a Lyrion
 server profile makes its own player tab available, and a separate target folder per server enables

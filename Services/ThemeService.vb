@@ -6,7 +6,7 @@ Imports Avalonia.Styling
 
 Namespace Services
 
-    ''' <summary>Die drei Erscheinungsbilder der Oberflaeche. Dasselbe Verfahren wie in FerrumPix:
+    ''' <summary>Die vier Erscheinungsbilder der Oberflaeche. Dasselbe Verfahren wie in FerrumPix:
     ''' die Farben stehen NICHT in eigenen AXAML-Dateien, sondern werden zur Laufzeit in dieselben
     ''' Schluessel geschrieben, aus denen das Thema ohnehin liest (FP.Bg.*, FP.Text.*, FP.Border.*,
     ''' FP.Sel.*). Eine Ansicht muss davon nichts wissen, und ein Wechsel greift sofort - ohne
@@ -16,13 +16,13 @@ Namespace Services
     ''' Zeichen: beide Anwendungen sollen nebeneinander wie EIN Programm aussehen.</para>
     '''
     ''' <para>"GrayLight" ist trotz seines Namens KEIN helles Bild: es ist ein mittleres Grau und
-    ''' traegt weiterhin helle Schrift. Alle drei Bilder sind dunkle Bilder - ein wirklich helles
+    ''' traegt weiterhin helle Schrift. Alle vier Bilder sind dunkle Bilder - ein wirklich helles
     ''' gibt es nicht mehr, siehe <see cref="Modes"/>.</para>
     '''
     ''' <para>WAS HIER ZUSAETZLICH ZU FERRUMPIX STEHT, ist der Spieler: die Fussleiste ist ein
     ''' eigenes Deck mit eigenem Grund, eigener Kante und eigener Laufschiene, und der Schleier
     ''' ueber dem unscharfen Titelbild gehoert ebenfalls zum Bild. Ohne diese Werte bliebe die
-    ''' Leiste in allen drei Bildern dieselbe und saesse im Grau fremd im Fenster.</para></summary>
+    ''' Leiste in allen Bildern dieselbe und saesse im Grau fremd im Fenster.</para></summary>
     Public NotInheritable Class ThemeService
         Private Sub New()
         End Sub
@@ -31,11 +31,11 @@ Namespace Services
         ''' HELLES Bild - dunkle Schrift auf weissem Grund - stand hier eine Fassung lang und ist
         ''' wieder weg: es sah in diesem Spieler schlicht schlecht aus. Eine gespeicherte "Light"
         ''' faellt ueber <see cref="Normalize"/> auf das dunkle Bild zurueck.</summary>
-        Public Shared ReadOnly Modes As String() = {"Dark", "GrayDark", "GrayLight"}
+        Public Shared ReadOnly Modes As String() = {"Dark", "GrayDark", "GrayLight", "BlueGray"}
 
         Public Shared ReadOnly Property Current As String = "Dark"
 
-        ''' <summary>Nimmt nur einen der drei Namen an. Alles andere faellt auf das dunkle Bild
+        ''' <summary>Nimmt nur einen der vier Namen an. Alles andere faellt auf das dunkle Bild
         ''' zurueck: eine unlesbare Einstellungsdatei darf die Oberflaeche nicht unbrauchbar
         ''' machen.</summary>
         Public Shared Function Normalize(value As String) As String
@@ -51,7 +51,7 @@ Namespace Services
             Dim name = Normalize(mode)
             _Current = name
 
-            ' Fluent selbst kennt nur hell und dunkel. Alle drei Bilder tragen helle Schrift und
+            ' Fluent selbst kennt nur hell und dunkel. Alle vier Bilder tragen helle Schrift und
             ' laufen deshalb in der dunklen Spielart mit.
             app.RequestedThemeVariant = ThemeVariant.Dark
 
@@ -102,6 +102,32 @@ Namespace Services
                     SetBrush(app, "FP.Footer.Track", "#5F656A")
                     SetBrush(app, "FP.Bg.Veil", "#662B3033")
                     SetBrush(app, "FP.Bg.Scrim", "#CC33383B")
+                Case "BlueGray"
+                    ' Dunkles Blaugrau, wie in FerrumPix: Blau liegt durchgehend etwa acht bis elf
+                    ' Stufen ueber Rot. Heller als Dunkel, blauer als Grau dunkel; Felder sind etwas
+                    ' blauer als ihre Umgebung. Fussleiste, Schleier und Abdunklung folgen dem Grund.
+                    SetBrush(app, "FP.Bg.Root", "#161920")
+                    SetBrush(app, "FP.Bg.Dark", "#191C24")
+                    SetBrush(app, "FP.Bg.Panel", "#1E222A")
+                    SetBrush(app, "FP.Bg.Content", "#20242D")
+                    SetBrush(app, "FP.Bg.Elevated", "#252A35")
+                    SetBrush(app, "FP.Bg.Hover", "#2E333E")
+                    SetBrush(app, "FP.Bg.Input", "#181E2B")
+                    SetBrush(app, "FP.Bg.Active", "#3C414D")
+                    SetBrush(app, "FP.Text.Primary", "#E8EAEE")
+                    SetBrush(app, "FP.Text.Secondary", "#BCC1C9")
+                    SetBrush(app, "FP.Text.Muted", "#878D98")
+                    SetBrush(app, "FP.Text.Danger", "#FF6B6B")
+                    SetBrush(app, "FP.Border.Subtle", "#272C36")
+                    SetBrush(app, "FP.Border.Normal", "#353A46")
+                    SetBrush(app, "FP.Border.Strong", "#5E636E")
+                    SetBrush(app, "FP.Sel.Bg", "#3C414D")
+                    SetBrush(app, "FP.Sel.Hover", "#454A57")
+                    SetBrush(app, "FP.Footer.Bg", "#EB161920")
+                    SetBrush(app, "FP.Footer.Edge", "#2C313C")
+                    SetBrush(app, "FP.Footer.Track", "#353A46")
+                    SetBrush(app, "FP.Bg.Veil", "#66191C24")
+                    SetBrush(app, "FP.Bg.Scrim", "#CC161920")
                 Case Else
                     SetBrush(app, "FP.Bg.Root", "#0B0E11")
                     SetBrush(app, "FP.Bg.Dark", "#0E1216")

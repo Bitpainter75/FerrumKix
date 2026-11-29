@@ -78,7 +78,7 @@ Namespace Services
             ' lesbar.
             SetBrush(app, "FP.Footer.OnAccent", Mix(base, Colors.Black, 0.82))
 
-            ' Die Zeile des laufenden Titels. Alle drei Erscheinungsbilder tragen helle Schrift,
+            ' Die Zeile des laufenden Titels. Alle vier Erscheinungsbilder tragen helle Schrift,
             ' der Balken geht deshalb in jedem nach Schwarz.
             SetBrush(app, "FP.Row.Playing", Mix(base, Colors.Black, 0.5))
             SetBrush(app, "FP.Row.PlayingHover", Mix(base, Colors.Black, 0.42))

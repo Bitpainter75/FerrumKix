@@ -951,7 +951,7 @@ Namespace ViewModels
         Public ReadOnly Property SetThemeModeCommand As DelegateCommand
         Public ReadOnly Property SetWindowButtonsSideCommand As DelegateCommand
 
-        ''' <summary>Welches der drei Erscheinungsbilder gewaehlt ist. Die Einstellungen setzen
+        ''' <summary>Welches der vier Erscheinungsbilder gewaehlt ist. Die Einstellungen setzen
         ''' daran den Rahmen um das gewaehlte Bild.</summary>
         Public ReadOnly Property IsDarkThemeMode As Boolean
             Get
@@ -968,6 +968,12 @@ Namespace ViewModels
         Public ReadOnly Property IsGrayLightThemeMode As Boolean
             Get
                 Return ThemeService.Current = "GrayLight"
+            End Get
+        End Property
+
+        Public ReadOnly Property IsBlueGrayThemeMode As Boolean
+            Get
+                Return ThemeService.Current = "BlueGray"
             End Get
         End Property
 
@@ -1025,7 +1031,7 @@ Namespace ViewModels
             Dim normalized = ThemeService.Normalize(mode)
             AppSettingsService.Current.ThemeMode = normalized
             ThemeService.Apply(normalized)
-            For Each name In {NameOf(IsDarkThemeMode), NameOf(IsGrayDarkThemeMode), NameOf(IsGrayLightThemeMode)}
+            For Each name In {NameOf(IsDarkThemeMode), NameOf(IsGrayDarkThemeMode), NameOf(IsGrayLightThemeMode), NameOf(IsBlueGrayThemeMode)}
                 RaisePropertyChanged(name)
             Next
         End Sub

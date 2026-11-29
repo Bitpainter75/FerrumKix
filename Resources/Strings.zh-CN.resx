@@ -707,8 +707,8 @@
   <data name="Grau_hell_d6f8b3ae" xml:space="preserve">
     <value>浅灰</value>
   </data>
-  <data name="Dunkel_und_zwei_graue_Abstufungen_Die_Wahl_wirkt_50868817" xml:space="preserve">
-    <value>深色以及两种灰度。选择立即生效，适用于窗口、列表和底栏。</value>
+  <data name="Dunkel_zwei_graue_Abstufungen_und_Blaugrau_Die_W_7b9f2525" xml:space="preserve">
+    <value>深色、两种灰度以及蓝灰色。选择立即生效，适用于窗口、列表和底栏。</value>
   </data>
   <data name="Titel_umwandeln_7b44db72" xml:space="preserve">
     <value>转换此曲目</value>
@@ -818,5 +818,8 @@
   </data>
   <data name="Als_schmale_Leiste_anzeigen_2b395188" xml:space="preserve">
     <value>显示为窄条</value>
+  </data>
+  <data name="Blaugrau_0afc4d12" xml:space="preserve">
+    <value>蓝灰色</value>
   </data>
 </root>

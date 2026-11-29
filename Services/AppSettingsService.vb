@@ -80,7 +80,7 @@ Namespace Services
         ''' <see cref="FontScaleService"/>.</summary>
         Public Property FontSizeOffset As Integer = 0
 
-        ''' <summary>Das Erscheinungsbild: Dark, Light, GrayDark oder GrayLight, siehe
+        ''' <summary>Das Erscheinungsbild: Dark, GrayDark, GrayLight oder BlueGray, siehe
         ''' <see cref="ThemeService"/>.</summary>
         Public Property ThemeMode As String = "Dark"
 

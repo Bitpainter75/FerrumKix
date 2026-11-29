@@ -707,8 +707,8 @@
   <data name="Grau_hell_d6f8b3ae" xml:space="preserve">
     <value>グレー（淡）</value>
   </data>
-  <data name="Dunkel_und_zwei_graue_Abstufungen_Die_Wahl_wirkt_50868817" xml:space="preserve">
-    <value>ダークと 2 段階のグレー。選択はすぐに反映され、ウィンドウ、一覧、フッターに適用されます。</value>
+  <data name="Dunkel_zwei_graue_Abstufungen_und_Blaugrau_Die_W_7b9f2525" xml:space="preserve">
+    <value>ダーク、2 段階のグレー、ブルーグレー。選択はすぐに反映され、ウィンドウ、一覧、フッターに適用されます。</value>
   </data>
   <data name="Titel_umwandeln_7b44db72" xml:space="preserve">
     <value>この曲を変換</value>
@@ -818,5 +818,8 @@
   </data>
   <data name="Als_schmale_Leiste_anzeigen_2b395188" xml:space="preserve">
     <value>細いバーで表示</value>
+  </data>
+  <data name="Blaugrau_0afc4d12" xml:space="preserve">
+    <value>ブルーグレー</value>
   </data>
 </root>
