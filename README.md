@@ -271,8 +271,8 @@ dotnet build FerrumKix.sln
 dotnet run --project FerrumKix.vbproj
 ```
 
-`packaging/package.sh` builds the AppImage and the portable ZIP; `packaging/package.sh all`
-builds every package of the release, Windows included.
+The release packages (AppImage, ZIP, deb, rpm, Windows setup) are built with scripts from a
+separate, private build repository.
 
 ## Licence
 

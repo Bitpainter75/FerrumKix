@@ -1,5 +1,5 @@
 # Vorlage fuer das OEFFENTLICHE Repository: .github/workflows/release.yml
-# Das private Build-Repo liefert Packaging und Audits; gebaut und veroeffentlicht
+# Das private Build-Repo FerrumBuild (Ordner FerrumKix/) liefert Packaging und Audits; gebaut und veroeffentlicht
 # wird im oeffentlichen FerrumKix-Repository, dessen Actions-Minuten frei sind.
 #
 # PLATTFORMEN: Linux (AppImage, ZIP, deb, rpm), Windows x64 (ZIP und Setup, mit libmpv und
@@ -17,7 +17,9 @@
 # Version.
 #
 # Benoetigte Secrets:
-#   PACKAGING_DEPLOY_KEY  liest das private Build-Repo
+#   PACKAGING_DEPLOY_KEY  privater SSH-Schluessel, oeffentlicher Teil als Deploy-Key im
+#                         privaten Build-Repo FerrumBuild. Lesen genuegt. Derselbe Schluessel wie
+#                         bei FerrumPix: GitHub nimmt einen Deploy-Key nur in EINEM Repo an.
 #   AUR_SSH_KEY           schreibt in die AUR
 #   RELEASE_TOKEN         Fine-grained Token fuer dieses Repo, "Contents" und "Workflows" auf
 #                         Lesen und Schreiben. Ohne ihn nimmt der Lauf den eingebauten
@@ -61,11 +63,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Das private Build-Repo FerrumBuild, davon nur der Ordner FerrumKix.
       - uses: actions/checkout@v7
         with:
-          repository: Bitpainter75/FerrumKix-Build
-          path: packaging
+          repository: Bitpainter75/FerrumBuild
+          path: FerrumBuild
           ssh-key: ${{ secrets.PACKAGING_DEPLOY_KEY }}
+          sparse-checkout: FerrumKix
+
+      # Die Skripte suchen die Anwendung ab Werk NEBEN FerrumBuild (../../FerrumKix); hier liegt
+      # FerrumBuild im Ordner der Anwendung. GITHUB_WORKSPACE aus der Shell, nicht der Ausdruck
+      # github.workspace: im Container der AUR-Stufe zeigt nur die Variable auf den richtigen Pfad.
+      - name: Ort der Anwendung
+        run: echo "FERRUMKIX_REPO=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -90,20 +100,20 @@ jobs:
       # libmpv und ffmpeg.exe fuer Windows liegen im Build-Repo nur als .xz; auspacken und gegen die
       # Sollwerte pruefen.
       - name: Fremdbinaerdateien bereitlegen
-        run: packaging/ci/ensure-binaries.sh
+        run: FerrumBuild/FerrumKix/ci/ensure-binaries.sh
 
       - name: Pakete bauen
         run: |
           if [ "$PAKETE" = "alle" ]; then
-            packaging/package.sh all
+            FerrumBuild/FerrumKix/package.sh all
           else
-            packaging/package.sh "$PAKETE"
+            FerrumBuild/FerrumKix/package.sh "$PAKETE"
           fi
         env:
           FERRUMKIX_BUILD_BOX: ""
 
       - name: Dateien
-        run: ls -la packaging/build
+        run: ls -la FerrumBuild/FerrumKix/build
 
       # "alle" veroeffentlicht vollstaendig und darf eine neue Version anfangen. Ein Einzellauf
       # traegt --partial: er ersetzt nur seine Dateien im bestehenden Release derselben Version
@@ -111,9 +121,9 @@ jobs:
       - name: Veroeffentlichen
         run: |
           if [ "$PAKETE" = "alle" ]; then
-            packaging/publish-github-release.sh
+            FerrumBuild/FerrumKix/publish-github-release.sh
           else
-            packaging/publish-github-release.sh --partial
+            FerrumBuild/FerrumKix/publish-github-release.sh --partial
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
@@ -135,11 +145,19 @@ jobs:
 
       - uses: actions/checkout@v7
 
+      # Das private Build-Repo FerrumBuild, davon nur der Ordner FerrumKix.
       - uses: actions/checkout@v7
         with:
-          repository: Bitpainter75/FerrumKix-Build
-          path: packaging
+          repository: Bitpainter75/FerrumBuild
+          path: FerrumBuild
           ssh-key: ${{ secrets.PACKAGING_DEPLOY_KEY }}
+          sparse-checkout: FerrumKix
+
+      # Die Skripte suchen die Anwendung ab Werk NEBEN FerrumBuild (../../FerrumKix); hier liegt
+      # FerrumBuild im Ordner der Anwendung. GITHUB_WORKSPACE aus der Shell, nicht der Ausdruck
+      # github.workspace: im Container der AUR-Stufe zeigt nur die Variable auf den richtigen Pfad.
+      - name: Ort der Anwendung
+        run: echo "FERRUMKIX_REPO=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
 
       - name: AUR-Repo klonen
         run: |
@@ -147,7 +165,7 @@ jobs:
           printf '%s\n' "${{ secrets.AUR_SSH_KEY }}" > ~/.ssh/aur
           chmod 600 ~/.ssh/aur
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur -o StrictHostKeyChecking=accept-new"
-          git clone ssh://aur@aur.archlinux.org/ferrumkix-bin.git packaging/.aur-work
+          git clone ssh://aur@aur.archlinux.org/ferrumkix-bin.git FerrumBuild/FerrumKix/.aur-work
 
       # makepkg laeuft nicht als root; die Identitaet entspricht der manuellen Veroeffentlichung.
       # GITHUB_TOKEN fuer die Abfrage des Releases: unangemeldet greift auf den Runnern schnell die
@@ -162,4 +180,4 @@ jobs:
           chown -R builder:builder /home/builder/.ssh
           su builder -c "git config --global user.name 'Bitpainter75'"
           su builder -c "git config --global user.email '55985980+Bitpainter75@users.noreply.github.com'"
-          su builder -c "GIT_SSH_COMMAND='ssh -i ~/.ssh/aur -o StrictHostKeyChecking=accept-new' packaging/publish-aur.sh --aur-dir packaging/.aur-work"
+          su builder -c "GIT_SSH_COMMAND='ssh -i ~/.ssh/aur -o StrictHostKeyChecking=accept-new' FerrumBuild/FerrumKix/publish-aur.sh --aur-dir FerrumBuild/FerrumKix/.aur-work"

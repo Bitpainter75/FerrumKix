@@ -1119,7 +1119,7 @@ Namespace ViewModels
         End Sub
 
         ''' <summary>Die laufende Fassung, so wie sie auch auf dem Paket steht. Sie kommt aus
-        ''' -p:InformationalVersion, das packaging/package.sh aus der Datei VERSION speist - mit
+        ''' -p:InformationalVersion, das FerrumBuild/FerrumKix/package.sh aus der Datei VERSION speist - mit
         ''' dem Paketstand ("0.8.1-3"), den die vierstellige Assembly-Nummer nicht traegt. Aus
         ''' einem Bau ohne diesen Schalter faellt die Nummer aus dem Projekt zurueck.</summary>
         Public ReadOnly Property DisplayVersion As String

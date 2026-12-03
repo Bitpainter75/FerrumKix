@@ -4,6 +4,10 @@
 /Audits/
 /Branding/
 /publish/
+# Das Build-Repo FerrumBuild liegt neben dieser Anwendung; nur im Workflow wird es hierhin
+# ausgecheckt (Pfad FerrumBuild) und gehoert dann nicht zum Arbeitsstand.
+/FerrumBuild/
+# Alter Ort des Build-Repos (FerrumKix-Build), bis der lokale Ordner entfernt ist.
 /packaging/
 
 *.DotSettings.user
