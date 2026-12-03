@@ -18,8 +18,9 @@
 #
 # Benoetigte Secrets:
 #   PACKAGING_DEPLOY_KEY  privater SSH-Schluessel, oeffentlicher Teil als Deploy-Key im
-#                         privaten Build-Repo FerrumBuild. Lesen genuegt. Derselbe Schluessel wie
-#                         bei FerrumPix: GitHub nimmt einen Deploy-Key nur in EINEM Repo an.
+#                         privaten Build-Repo FerrumBuild ("FerrumKix CI", nur lesen). Ein
+#                         eigener Schluessel je App: wird einer bekannt, wird nur dieser
+#                         widerrufen.
 #   AUR_SSH_KEY           schreibt in die AUR
 #   RELEASE_TOKEN         Fine-grained Token fuer dieses Repo, "Contents" und "Workflows" auf
 #                         Lesen und Schreiben. Ohne ihn nimmt der Lauf den eingebauten
