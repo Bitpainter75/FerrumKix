@@ -1,11 +1,18 @@
-/.idea/
-/obj/
+# Bauausgaben von dotnet
 /bin/
-/Audits/
-/Branding/
+/obj/
+
+# Ausgabe von dotnet publish waehrend eines Paketbaus (FerrumBuild/FerrumKix/package.sh legt sie
+# hier an und raeumt sie danach wieder weg)
 /publish/
+
 # Das Build-Repo FerrumBuild liegt neben dieser Anwendung; nur im Workflow wird es hierhin
 # ausgecheckt (Pfad FerrumBuild) und gehoert dann nicht zum Arbeitsstand.
 /FerrumBuild/
 
+# Lokale Entwuerfe, nicht Teil der Anwendung
+/Branding/
+
+# Einstellungen der Entwicklungsumgebung
+/.idea/
 *.DotSettings.user
