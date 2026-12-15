@@ -99,7 +99,7 @@
   strip along the bottom edge, and along the top edge too when the title bar is hidden.
 - In the Lyrion browser, the playback target moved up next to the symbols, so the filter bar no
   longer overlaps itself in a small window; a long page title is shortened with an ellipsis.
-- Avalonia 12.2.1.
+- Avalonia 12.2.2.
 
 ## 0.9.11
 
