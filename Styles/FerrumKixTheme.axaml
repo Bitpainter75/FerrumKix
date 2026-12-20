@@ -66,6 +66,7 @@
         <SolidColorBrush x:Key="FP.Footer.Track" Color="#2A353F"/>
         <!-- Das Symbol im gefuellten Wiedergabeknopf. Wird aus der Akzentfarbe abgeleitet. -->
         <SolidColorBrush x:Key="FP.Footer.OnAccent" Color="#2B1A08"/>
+        <SolidColorBrush x:Key="FP.OnAccent" Color="#FFFFFF"/>
 
         <!-- Der Schleier ueber der Wiedergabeliste und den eingeblendeten Bereichen, und der
              Schleier ueber dem unscharfen Titelbild. Beide standen fest verdrahtet in den
@@ -668,6 +669,11 @@
     </Style>
     <Style Selector="Border.track-row.playing:pointerover">
         <Setter Property="Background" Value="{DynamicResource FP.Row.PlayingHover}"/>
+    </Style>
+    <!-- Die graue Formatzeile und die Dauer gehen auf der farbigen Zeile unter; dort stehen sie
+         in gedaempftem Weiss. -->
+    <Style Selector="Border.track-row.playing TextBlock.muted, Border.track-row.playing TextBlock.secondary">
+        <Setter Property="Foreground" Value="#C8FFFFFF"/>
     </Style>
 
     <!-- Ein Titel ohne Datei bleibt stehen, tritt aber zurueck. Die Deckkraft liegt auf den

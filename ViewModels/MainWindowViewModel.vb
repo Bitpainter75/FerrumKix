@@ -199,6 +199,12 @@ Namespace ViewModels
                                         offset) Then SetFontSizeOffset(offset)
                 End Sub)
             SetAccentColorCommand = New DelegateCommand(Sub(parameter) SetAccentColor(TryCast(parameter, String)))
+            SetAccentStrengthCommand = New DelegateCommand(
+                Sub(parameter)
+                    Dim strength As Integer
+                    If Integer.TryParse(Convert.ToString(parameter, Globalization.CultureInfo.InvariantCulture),
+                                        strength) Then SetAccentStrength(strength)
+                End Sub)
             SetThemeModeCommand = New DelegateCommand(Sub(parameter) SetThemeMode(TryCast(parameter, String)))
             SetWindowButtonsSideCommand = New DelegateCommand(Sub(parameter) SetWindowButtonsSide(TryCast(parameter, String)))
 
@@ -948,6 +954,35 @@ Namespace ViewModels
 
         Public ReadOnly Property SetFontSizeCommand As DelegateCommand
         Public ReadOnly Property SetAccentColorCommand As DelegateCommand
+        Public ReadOnly Property SetAccentStrengthCommand As DelegateCommand
+
+        ''' <summary>Welche Farbstaerke gewaehlt ist. Die Einstellungen setzen daran den Rahmen um den
+        ''' gewaehlten Knopf.</summary>
+        Public ReadOnly Property IsAccentStrength100 As Boolean
+            Get
+                Return AppSettingsService.Current.AccentStrength = 100
+            End Get
+        End Property
+        Public ReadOnly Property IsAccentStrength75 As Boolean
+            Get
+                Return AppSettingsService.Current.AccentStrength = 75
+            End Get
+        End Property
+        Public ReadOnly Property IsAccentStrength50 As Boolean
+            Get
+                Return AppSettingsService.Current.AccentStrength = 50
+            End Get
+        End Property
+        Public ReadOnly Property IsAccentStrength25 As Boolean
+            Get
+                Return AppSettingsService.Current.AccentStrength = 25
+            End Get
+        End Property
+        Public ReadOnly Property IsAccentStrength0 As Boolean
+            Get
+                Return AppSettingsService.Current.AccentStrength = 0
+            End Get
+        End Property
         Public ReadOnly Property SetThemeModeCommand As DelegateCommand
         Public ReadOnly Property SetWindowButtonsSideCommand As DelegateCommand
 
@@ -1053,9 +1088,21 @@ Namespace ViewModels
         Private Sub SetAccentColor(hexColor As String)
             Dim normalized = AccentColorService.Normalize(hexColor)
             AppSettingsService.Current.AccentColor = normalized
-            AccentColorService.Apply(normalized)
+            AccentColorService.Apply(normalized, AppSettingsService.Current.AccentStrength)
             For Each choice In AccentChoices
                 choice.IsActive = String.Equals(choice.HexColor, normalized, StringComparison.OrdinalIgnoreCase)
+            Next
+        End Sub
+
+        ''' <summary>Wirkt sofort; geschrieben wird wie bei der Akzentfarbe beim Schliessen der
+        ''' Einstellungen.</summary>
+        Private Sub SetAccentStrength(strength As Integer)
+            Dim normalized = AccentColorService.NormalizeStrength(strength)
+            AppSettingsService.Current.AccentStrength = normalized
+            AccentColorService.Apply(AppSettingsService.Current.AccentColor, normalized)
+            For Each name In {NameOf(IsAccentStrength100), NameOf(IsAccentStrength75), NameOf(IsAccentStrength50),
+                              NameOf(IsAccentStrength25), NameOf(IsAccentStrength0)}
+                RaisePropertyChanged(name)
             Next
         End Sub
 

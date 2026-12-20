@@ -822,4 +822,10 @@
   <data name="Blaugrau_0afc4d12" xml:space="preserve">
     <value>청회색</value>
   </data>
+  <data name="Farbst_rke_61e7d0a8" xml:space="preserve">
+    <value>색상 강도</value>
+  </data>
+  <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
+    <value>강조 색이 얼마나 강하게 보이는지입니다. 0 %에서도 강조는 남고 색만 사라집니다.</value>
+  </data>
 </root>

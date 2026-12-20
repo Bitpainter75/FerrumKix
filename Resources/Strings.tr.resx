@@ -822,4 +822,10 @@
   <data name="Blaugrau_0afc4d12" xml:space="preserve">
     <value>Mavi gri</value>
   </data>
+  <data name="Farbst_rke_61e7d0a8" xml:space="preserve">
+    <value>Renk yoğunluğu</value>
+  </data>
+  <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
+    <value>Vurgunun ne kadar güçlü göründüğü. %0'da vurgu kalır, yalnızca renksiz.</value>
+  </data>
 </root>

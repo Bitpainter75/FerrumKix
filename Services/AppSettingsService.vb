@@ -105,6 +105,11 @@ Namespace Services
         ''' der laufenden Zeile ab, siehe <see cref="AccentColorService"/>.</summary>
         Public Property AccentColor As String = "#F08A1A"
 
+        ''' <summary>Wie kraeftig die Akzentfarbe wirkt, in Prozent: 100 ist die Farbe selbst, 0 ein Grau
+        ''' DERSELBEN Helligkeit. Wie in FerrumPix; ab Werk 100, damit sich nach dem Update nichts
+        ''' veraendert.</summary>
+        Public Property AccentStrength As Integer = 100
+
         ''' <summary>"System", "German" oder "English". Siehe <see cref="LocalizationService"/>.</summary>
         Public Property LanguageMode As String = "System"
 
@@ -238,6 +243,7 @@ Namespace Services
                 loaded.ThemeMode = ThemeService.Normalize(loaded.ThemeMode)
                 loaded.WindowButtonsSide = NormalizeWindowButtonsSide(loaded.WindowButtonsSide)
                 loaded.AccentColor = AccentColorService.Normalize(loaded.AccentColor)
+                loaded.AccentStrength = AccentColorService.NormalizeStrength(loaded.AccentStrength)
                 loaded.FontSizeOffset = FontScaleService.Normalize(loaded.FontSizeOffset)
                 loaded.LanguageMode = LocalizationService.NormalizeLanguageMode(loaded.LanguageMode)
                 loaded.ApplicationScaleFactors = NormalizeScreenScaleFactors(loaded.ApplicationScaleFactors)

@@ -822,4 +822,10 @@
   <data name="Blaugrau_0afc4d12" xml:space="preserve">
     <value>Gris azulado</value>
   </data>
+  <data name="Farbst_rke_61e7d0a8" xml:space="preserve">
+    <value>Intensidad del color</value>
+  </data>
+  <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
+    <value>Con qué intensidad se muestra el acento. Al 0 % se mantiene el resaltado, solo que sin color.</value>
+  </data>
 </root>

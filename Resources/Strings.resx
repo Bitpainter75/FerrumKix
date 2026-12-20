@@ -1053,4 +1053,10 @@
   <data name="Blaugrau_0afc4d12" xml:space="preserve">
     <value>Blue gray</value>
   </data>
+  <data name="Farbst_rke_61e7d0a8" xml:space="preserve">
+    <value>Color strength</value>
+  </data>
+  <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
+    <value>How strongly the accent shows. At 0 % the highlight stays, just without color.</value>
+  </data>
 </root>

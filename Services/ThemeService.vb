@@ -157,7 +157,7 @@ Namespace Services
             ' Symbol im Wiedergabeknopf. Sie werden gegen Schwarz und Weiss gemischt und nicht gegen
             ' den Grund, stehen aber in denselben Ressourcen: nach dem Setzen der Palette muessen sie
             ' deshalb neu geschrieben werden.
-            AccentColorService.Apply(AppSettingsService.Current.AccentColor)
+            AccentColorService.Apply(AppSettingsService.Current.AccentColor, AppSettingsService.Current.AccentStrength)
 
             MirrorFluentBrushes(app)
         End Sub
