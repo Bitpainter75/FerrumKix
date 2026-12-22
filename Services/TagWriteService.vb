@@ -103,7 +103,7 @@ Namespace Services
             End Try
         End Sub
 
-        Private Shared Sub PutInPlace(temporary As String, original As String)
+        Friend Shared Sub PutInPlace(temporary As String, original As String)
             If OperatingSystem.IsWindows() Then
                 Try
                     ' Behaelt Zugriffsrechte und Erstellzeit des Originals.

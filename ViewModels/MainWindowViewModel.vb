@@ -165,7 +165,7 @@ Namespace ViewModels
         ''' <summary>Was hinzugefuegt werden soll, waehrend schon eingelesen wird - ein zweiter
         ''' Aufruf aus dem Dateimanager, ein weiteres Ablegen. Es kommt danach dran, statt
         ''' verworfen zu werden.</summary>
-        Private ReadOnly _queuedAdds As New Queue(Of (Paths As List(Of String), PlayFirst As Boolean))()
+        Private ReadOnly _queuedAdds As New Queue(Of (Paths As List(Of String), PlayFirst As Boolean, Replace As Boolean))()
 
         ''' <param name="startupPaths">Dateien und Ordner aus dem Aufruf. Kommen welche, werden sie
         ''' angehaengt und der erste davon gespielt; das Fortsetzen des zuletzt gespielten Titels
@@ -660,14 +660,23 @@ Namespace ViewModels
         ''' derselbe Weg wie beim Hinzufuegen von Dateien.
         '''
         ''' <para>Hier kommt jede M3U an, gleich ob aus dem Dialog, per Ablegen, aus dem Aufruf, von
-        ''' einem zweiten Aufruf oder ueber MPRIS.</para></summary>
+        ''' einem zweiten Aufruf oder ueber MPRIS. Mehrere Aufrufer koennen eine Ausnahme nicht
+        ''' behandeln, eine unlesbare Datei endet deshalb in der Statuszeile.</para>
+        '''
+        ''' <para>Die alte Liste weicht erst, wenn die neue etwas Abspielbares enthaelt.</para></summary>
         Public Async Function LoadM3uAsync(path As String) As Task
             Dim syncTarget As String = String.Empty
-            Dim paths = M3uPlaylistService.Load(path, syncTarget)
-            ClearPlaylist()
+            Dim paths As List(Of String)
+            Try
+                paths = M3uPlaylistService.Load(path, syncTarget)
+            Catch ex As Exception
+                DiagnosticLogService.LogException("Playlist.M3uLoad", ex)
+                StatusText = LocalizationService.T("Wiedergabeliste konnte nicht geladen werden.")
+                Return
+            End Try
             ' Nicht abgewartet: die Titel sollen da sein, auch solange niemand geantwortet hat.
             OfferSyncTarget(path, syncTarget)
-            Await AddPathsAsync(paths)
+            Await ReadPathsAsync(paths, playFirst:=False, replace:=True)
         End Function
 
         ''' <summary>Fragt, ob der Zielordner aus einer Wiedergabeliste gelten soll. Eine solche Datei
@@ -2020,15 +2029,20 @@ Namespace ViewModels
             ' Eine per Kommandozeile, Dateimanager oder Ablegen übergebene M3U ist eine Liste,
             ' keine Audiodatei. Sie ersetzt daher die lokale Liste und wird mit ihren relativen
             ' Pfaden am Ort der M3U aufgelöst.
-            Dim playlists = requested.Where(AddressOf IsM3uPath).ToList()
+            Dim playlists = requested.Where(AddressOf M3uPlaylistService.IsPlaylist).ToList()
             If playlists.Count > 0 Then
                 Await LoadM3uAsync(playlists.Last())
-                requested = requested.Where(Function(path) Not IsM3uPath(path)).ToList()
+                requested = requested.Where(Function(path) Not M3uPlaylistService.IsPlaylist(path)).ToList()
                 If requested.Count = 0 Then Return
             End If
+            Await ReadPathsAsync(requested, playFirst, replace:=False)
+        End Function
 
+        ''' <param name="replace">Die gelesenen Titel treten an die Stelle der bisherigen Liste, sofern
+        ''' es welche gibt.</param>
+        Private Async Function ReadPathsAsync(requested As List(Of String), playFirst As Boolean, replace As Boolean) As Task
             If _isScanning Then
-                _queuedAdds.Enqueue((requested, playFirst))
+                _queuedAdds.Enqueue((requested, playFirst, replace))
                 StatusText = LocalizationService.T("Es wird noch eingelesen.")
                 Return
             End If
@@ -2038,6 +2052,7 @@ Namespace ViewModels
             Try
                 Dim files = Await Task.Run(Function() CollectFiles(requested, _shutdown.Token))
                 Dim added = 0
+                If replace AndAlso files.Count > 0 AndAlso Not _shutdown.IsCancellationRequested Then ClearPlaylist()
 
                 For Each portion In SplitIntoBatches(files, 200)
                     Dim batch = Await Task.Run(Function() ReadTracks(portion, _shutdown.Token))
@@ -2066,14 +2081,8 @@ Namespace ViewModels
             ' in der es kam.
             If _queuedAdds.Count > 0 AndAlso Not _shutdown.IsCancellationRequested Then
                 Dim queued = _queuedAdds.Dequeue()
-                Await AddPathsAsync(queued.Paths, queued.PlayFirst)
+                Await ReadPathsAsync(queued.Paths, queued.PlayFirst, queued.Replace)
             End If
-        End Function
-
-        Private Shared Function IsM3uPath(value As String) As Boolean
-            Dim extension = Path.GetExtension(If(value, String.Empty))
-            Return String.Equals(extension, ".m3u", StringComparison.OrdinalIgnoreCase) OrElse
-                   String.Equals(extension, ".m3u8", StringComparison.OrdinalIgnoreCase)
         End Function
 
         ''' <summary>Liest die eingelegte Audio-CD ein. CDDA-Titel sind keine Dateien und werden
