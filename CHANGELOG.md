@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.14
 
 - The favorites sync only removes files that an earlier sync put into the target folder, and asks
   first, naming the number and the folder. Files of your own always stay; the status line says how
@@ -42,6 +42,18 @@
 - Audio CD: swapping discs quickly no longer puts the titles of the old disc on the new one.
 - Lyrion: opening two albums quickly always shows the second one.
 - A damaged settings or playlist file is kept as `.bak` instead of being overwritten.
+
+## 0.9.13
+
+- Yellow as a further accent colour, the same as in FerrumPix. As there, the tick on a bright
+  accent is dark instead of white, and the row of the playing track gets darker, so its text
+  stays easy to read.
+- The format line and the duration in the row of the playing track are lighter and easier to read
+  in every accent colour.
+- A colour strength next to the accent colour, as in FerrumPix: 100, 75, 50, 25 or 0 %. Less
+  strength takes colour out of the accent but keeps its brightness, so highlights stay visible;
+  at 0 % they are gray. It starts at 100 %, so nothing changes after the update.
+- Windows: the bundled libmpv and FFmpeg are from the newer mpv build of 2026-12-10.
 
 ## 0.9.12
 
@@ -142,16 +154,7 @@
   strip along the bottom edge, and along the top edge too when the title bar is hidden.
 - In the Lyrion browser, the playback target moved up next to the symbols, so the filter bar no
   longer overlaps itself in a small window; a long page title is shortened with an ellipsis.
-- Yellow as a further accent colour, the same as in FerrumPix. As there, the tick on a bright
-  accent is dark instead of white, and the row of the playing track gets darker, so its text
-  stays easy to read.
-- The format line and the duration in the row of the playing track are lighter and easier to read
-  in every accent colour.
-- A colour strength next to the accent colour, as in FerrumPix: 100, 75, 50, 25 or 0 %. Less
-  strength takes colour out of the accent but keeps its brightness, so highlights stay visible;
-  at 0 % they are gray. It starts at 100 %, so nothing changes after the update.
 - Avalonia 12.2.2.
-- Windows: the bundled libmpv and FFmpeg are from the newer mpv build of 2026-12-10.
 
 ## 0.9.11
 
