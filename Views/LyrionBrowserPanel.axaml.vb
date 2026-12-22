@@ -404,8 +404,11 @@ Namespace Views
    FindControl(Of ScrollViewer)("AlbumScroll").IsVisible = False
    FindControl(Of ScrollViewer)("TrackScroll").IsVisible = True
    Dim tracks = FindControl(Of ListBox)("Tracks") : tracks.Items.Clear()
+   _albumTracks = New List(Of Track)()
    Try
     Dim songs = Await LyrionMediaServerService.GetAlbumSongsAsync(_shownAlbum.Id, Threading.CancellationToken.None)
+    ' Inzwischen kann ein anderes Album aufgeschlagen oder das Gitter wieder offen sein.
+    If Not Object.ReferenceEquals(_shownAlbum, album) Then Return
     _albumTracks = songs.OrderBy(Function(entry) TrackNumber(entry.TrackNumber)).ThenBy(Function(entry) entry.Title).Select(AddressOf CreateTrack).ToList()
     FindControl(Of TextBlock)("PageTitle").Text = _shownAlbum.Title
     Dim totalSeconds = _albumTracks.Sum(Function(track) track.DurationSeconds)
@@ -417,7 +420,7 @@ Namespace Views
     FindControl(Of TextBlock)("Status").Text = summary
     RenderTracks(_albumTracks)
    Catch ex As Exception
-    FindControl(Of TextBlock)("Status").Text = ex.Message
+    If Object.ReferenceEquals(_shownAlbum, album) Then FindControl(Of TextBlock)("Status").Text = ex.Message
    End Try
   End Function
   Private Sub RenderTracks(tracksToShow As IEnumerable(Of Track))
