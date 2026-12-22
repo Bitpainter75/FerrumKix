@@ -247,6 +247,9 @@ Namespace Views
                 .OutputDirectoryIncludesCdSubfolder = chosenTracks.Count > 0 AndAlso chosenTracks.All(Function(track) track.IsAudioCdTrack),
                 .BitrateKbps = SelectedBitrate(), .VariableBitrate = FindControl(Of RadioButton)("VbrRadio").IsChecked.GetValueOrDefault(),
                 .Mode = SelectedMode(), .ItemProgress = AddressOf UpdateQueue}
+            ' Vor der Frage nach dem Ueberschreiben: eine Quelle steht dabei nicht zur Wahl.
+            Dim conflict = AudioConversionService.FindSourceConflict(request)
+            If conflict.Length > 0 Then Status(AudioConversionService.SourceConflictMessage(conflict)) : Return
             Dim existing = AudioConversionService.ExistingSingleOutputPaths(request)
             If existing.Count > 0 Then
                 Dim owner = TryCast(TopLevel.GetTopLevel(Me)?.DataContext, MainWindowViewModel)

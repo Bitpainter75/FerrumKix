@@ -891,4 +891,7 @@
   <data name="Nicht_bernehmen_875df7b3" xml:space="preserve">
     <value>न बदलें</value>
   </data>
+  <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
+    <value>लक्ष्य फ़ाइल {0} इसी कार्य के स्रोतों में से है और अधिलेखित हो जाएगी। कृपया कोई दूसरा लक्ष्य फ़ोल्डर या प्रारूप चुनें।</value>
+  </data>
 </root>

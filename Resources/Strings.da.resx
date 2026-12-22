@@ -891,4 +891,7 @@
   <data name="Nicht_bernehmen_875df7b3" xml:space="preserve">
     <value>Behold uændret</value>
   </data>
+  <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
+    <value>Målfilen {0} er en af kilderne til dette job og ville blive overskrevet. Vælg en anden målmappe eller et andet format.</value>
+  </data>
 </root>

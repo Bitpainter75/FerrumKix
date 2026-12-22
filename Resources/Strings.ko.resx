@@ -891,4 +891,7 @@
   <data name="Nicht_bernehmen_875df7b3" xml:space="preserve">
     <value>변경 안 함</value>
   </data>
+  <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
+    <value>대상 파일 {0}은(는) 이 작업의 원본 중 하나이며 덮어쓰게 됩니다. 다른 대상 폴더나 다른 형식을 선택하세요.</value>
+  </data>
 </root>

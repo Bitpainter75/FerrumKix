@@ -891,4 +891,7 @@
   <data name="Nicht_bernehmen_875df7b3" xml:space="preserve">
     <value>Jangan ubah</value>
   </data>
+  <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
+    <value>File tujuan {0} termasuk sumber tugas ini dan akan tertimpa. Pilih folder tujuan atau format lain.</value>
+  </data>
 </root>

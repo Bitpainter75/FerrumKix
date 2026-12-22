@@ -891,4 +891,7 @@
   <data name="Nicht_bernehmen_875df7b3" xml:space="preserve">
     <value>Ne rien changer</value>
   </data>
+  <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
+    <value>Le fichier cible {0} fait partie des sources de cette tâche et serait écrasé. Choisissez un autre dossier de destination ou un autre format.</value>
+  </data>
 </root>
