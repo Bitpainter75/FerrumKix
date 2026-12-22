@@ -98,7 +98,7 @@ Namespace ViewModels
             Try
                 StatusText = LocalizationService.T("Audio-CD wird erkannt …")
                 Dim releases = Await MusicBrainzDiscService.LookupAsync(discId, _shutdown.Token)
-                If _shutdown.IsCancellationRequested Then Return
+                If _shutdown.IsCancellationRequested OrElse Not IsStillInserted(discId) Then Return
 
                 If releases.Count = 0 Then
                     StatusText = LocalizationService.T("Die CD ist bei MusicBrainz nicht verzeichnet.")
@@ -116,6 +116,7 @@ Namespace ViewModels
                         releases.Select(Function(entry) entry.Label),
                         LocalizationService.T("Übernehmen"),
                         LocalizationService.T("Abbrechen"))
+                    If Not IsStillInserted(discId) Then Return
                     If chosen < 0 OrElse chosen >= releases.Count Then
                         StatusText = LocalizationService.T("Die Audio-CD bleibt ohne Angaben.")
                         Return
@@ -126,8 +127,15 @@ Namespace ViewModels
             Catch ex As OperationCanceledException
             Catch ex As Exception
                 DiagnosticLogService.LogException("AudioCd.Identify", ex)
+                If Not IsStillInserted(discId) Then Return
                 StatusText = LocalizationService.T("Die CD konnte nicht nachgeschlagen werden.")
             End Try
+        End Function
+
+        ''' <summary>Ob noch die CD im Laufwerk liegt, zu der eine Antwort gehoert. Bis sie eintrifft
+        ''' oder eine Ausgabe gewaehlt ist, kann laengst eine andere eingelegt sein.</summary>
+        Private Function IsStillInserted(discId As String) As Boolean
+            Return String.Equals(discId, _identifiedDiscId, StringComparison.Ordinal)
         End Function
 
         ''' <summary>Traegt die gefundenen Angaben in die CD-Titel ein. Zugeordnet wird ueber die

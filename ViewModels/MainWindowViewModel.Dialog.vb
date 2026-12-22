@@ -124,7 +124,8 @@ Namespace ViewModels
         ''' zurueck, oder -1 bei Abbruch.</summary>
         Public Async Function ShowChoiceAsync(title As String, message As String, choices As IEnumerable(Of String),
                                               confirmText As String, cancelText As String) As Task(Of Integer)
-            _dialogChoices = If(choices, Enumerable.Empty(Of String)()).ToList()
+            Dim mine = If(choices, Enumerable.Empty(Of String)()).ToList()
+            _dialogChoices = mine
             RaisePropertyChanged(NameOf(DialogChoices))
             RaisePropertyChanged(NameOf(HasDialogChoices))
             ' Die erste ist vorgewaehlt: eine Frage, bei der erst etwas angeklickt werden muss,
@@ -134,6 +135,8 @@ Namespace ViewModels
             Dim confirmed = Await ShowConfirmAsync(title, message, String.Empty, confirmText, cancelText)
             Dim picked = If(confirmed, _dialogSelectedChoice, -1)
 
+            ' Hat inzwischen eine andere Auswahl diese abgeloest, steht deren Liste da.
+            If Not Object.ReferenceEquals(_dialogChoices, mine) Then Return picked
             _dialogChoices = New List(Of String)()
             RaisePropertyChanged(NameOf(DialogChoices))
             RaisePropertyChanged(NameOf(HasDialogChoices))
