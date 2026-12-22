@@ -234,10 +234,33 @@ Namespace Services
             If name.Length = 0 Then Return filePath
             Dim target = Path.Combine(Path.GetDirectoryName(filePath), name & Path.GetExtension(filePath))
             If String.Equals(target, filePath, StringComparison.Ordinal) Then Return filePath
-            If File.Exists(target) Then Throw New IOException(LocalizationService.Format("Zieldatei existiert bereits: {0}", Path.GetFileName(target)))
-            File.Move(filePath, target)
+            If Not File.Exists(target) Then
+                File.Move(filePath, target)
+                Return target
+            End If
+            ' Unterscheidet der Datentraeger Gross und Klein nicht (Windows-Freigabe, NTFS, FAT), ist
+            ' das gefundene Ziel die Datei selbst. Das sagt nur der Ordner: dort steht ein Name.
+            Dim names = Directory.EnumerateFileSystemEntries(Path.GetDirectoryName(target)).Select(Function(entry) Path.GetFileName(entry)).ToList()
+            Dim taken = names.Contains(Path.GetFileName(target))
+            If Not String.Equals(target, filePath, StringComparison.OrdinalIgnoreCase) OrElse taken AndAlso names.Contains(Path.GetFileName(filePath)) Then
+                Throw New IOException(LocalizationService.Format("Zieldatei existiert bereits: {0}", Path.GetFileName(target)))
+            End If
+            If Not taken Then ChangeCase(filePath, target)
             Return target
         End Function
+
+        ''' <summary>Aendert nur die Schreibweise des Namens. Ueber einen Zwischennamen: manche
+        ''' Dateisysteme halten den direkten Weg fuer erledigt und lassen den alten Namen stehen.</summary>
+        Private Shared Sub ChangeCase(filePath As String, target As String)
+            Dim between = Path.Combine(Path.GetDirectoryName(target), $".ferrumkix-{Guid.NewGuid():N}{Path.GetExtension(target)}")
+            File.Move(filePath, between)
+            Try
+                File.Move(between, target)
+            Catch
+                File.Move(between, filePath)
+                Throw
+            End Try
+        End Sub
 
         ''' <summary>Die Platzhalter, die ein Benennungsmuster kennt. Die Schreibweise folgt
         ''' Puddletag, damit ein dort erprobtes Muster hier weiterverwendet werden kann.</summary>
