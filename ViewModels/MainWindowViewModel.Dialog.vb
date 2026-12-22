@@ -21,6 +21,7 @@ Namespace ViewModels
     Partial Public NotInheritable Class MainWindowViewModel
 
         Private _dialogCompletion As TaskCompletionSource(Of Boolean)
+        Private _dialogNeedsClick As Boolean
         Private _dialogTitle As String = String.Empty
         Private _dialogMessage As String = String.Empty
         Private _dialogDetails As String = String.Empty
@@ -28,6 +29,14 @@ Namespace ViewModels
         Private _dialogCancelText As String = String.Empty
         Private _dialogChoices As New List(Of String)()
         Private _dialogSelectedChoice As Integer = -1
+
+        ''' <summary>Ob die offene Frage von selbst kam. Dann bestaetigt Enter sie nicht: wer gerade
+        ''' in ein Feld tippt, stimmte sonst dem Loeschen zu, ohne die Frage gelesen zu haben.</summary>
+        Public ReadOnly Property DialogNeedsClick As Boolean
+            Get
+                Return _dialogNeedsClick
+            End Get
+        End Property
 
         Public ReadOnly Property IsDialogOpen As Boolean
             Get
@@ -139,6 +148,7 @@ Namespace ViewModels
             ' Aufrufer fuer immer auf eine Antwort, die niemand mehr geben kann.
             _dialogCompletion?.TrySetResult(False)
 
+            _dialogNeedsClick = False
             DialogTitle = title
             DialogMessage = message
             DialogDetails = details
@@ -160,7 +170,9 @@ Namespace ViewModels
                 ' eingetragen ist. Ohne diese Runde kreiste die Schleife um die schon beantwortete.
                 Await Task.Yield()
             End While
-            Return Await ShowConfirmAsync(title, message, details, confirmText, cancelText)
+            Dim answer = ShowConfirmAsync(title, message, details, confirmText, cancelText)
+            _dialogNeedsClick = True
+            Return Await answer
         End Function
 
         Public Sub ConfirmDialog()

@@ -582,7 +582,7 @@ Namespace Views
             If viewModel.IsDialogOpen Then
                 Select Case e.Key
                     Case Key.Escape : viewModel.CancelDialog()
-                    Case Key.Enter : viewModel.ConfirmDialog()
+                    Case Key.Enter : If Not viewModel.DialogNeedsClick Then viewModel.ConfirmDialog()
                 End Select
                 e.Handled = True
                 Return

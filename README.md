@@ -45,9 +45,10 @@ FerrumKix does not import or rearrange your collection. It reads what is in the 
   keys and status display follow it too.
 - **Keeps your favorites.** A star on every album tile marks it as a favorite on the server, where
   every other Lyrion client sees it too. One button then mirrors those albums into a folder of
-  your choosing: only what is missing or has changed is transferred, and anything in the folder
-  that is no longer a favorite is removed. The files come from the server, so your library stays
-  untouched and no network mount is needed.
+  your choosing: only what is missing or has changed is transferred. Files from an earlier sync
+  that are no longer favorites are removed after a question; files of your own in that folder
+  stay. The files come from the server, so your library stays untouched and no network mount is
+  needed.
 - **Edits album tags.** MP3, FLAC, Ogg Vorbis, Opus and M4A: update shared album metadata and
   per-track titles or numbers, replace the embedded cover, clean up tags, and keep useful defaults
   for recurring album work. Each format gets the tag its players read - ID3v2, Vorbis comments or
