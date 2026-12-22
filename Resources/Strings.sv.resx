@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>Hur starkt accenten syns. Vid 0 % finns markeringen kvar, bara utan färg.</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>Servern lämnade bara {0} av {1} poster. Synkroniseringen avbryts, inget har ändrats.</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>Servern söker just nu igenom sitt bibliotek. Synkroniseringen avbryts, inget har ändrats. Starta den igen efteråt.</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>Servern lämnade inga spår. Synkroniseringen avbryts, inget har ändrats.</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>Servern lämnade inga spår för {0} favoritalbum. Synkroniseringen avbryts, inget har ändrats.</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>Ta bort filer från målmappen?</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>{0} filer från tidigare synkroniseringar hör inte längre till favoriterna. Ska de tas bort från {1}?</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>Ta bort filer</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>Ersätta befintliga filer?</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>{0} filer i {1} har samma namn som ett favoritspår men kommer inte från synkroniseringen eller har ändrats sedan dess. Ska de ersättas med serverns version?</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>Ersätt filer</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>Därför togs inget bort.</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>{0} överflödiga filer behölls.</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>{0} befintliga filer ersattes inte.</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>{0} spår bakom symboliska länkar hoppades över.</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>{0} andra filer i målmappen lämnas orörda.</value>
+  </data>
 </root>

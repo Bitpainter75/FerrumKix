@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>उभार कितना तेज़ दिखे। 0 % पर उभार बना रहता है, बस रंग के बिना।</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>सर्वर ने {1} में से केवल {0} प्रविष्टियाँ दीं। समन्वय रोका जा रहा है, कुछ भी बदला नहीं गया।</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>सर्वर अभी अपनी लाइब्रेरी स्कैन कर रहा है। समन्वय रोका जा रहा है, कुछ भी बदला नहीं गया। कृपया बाद में फिर से शुरू करें।</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>सर्वर ने कोई ट्रैक नहीं दिया। समन्वय रोका जा रहा है, कुछ भी बदला नहीं गया।</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>{0} पसंदीदा एल्बमों के लिए सर्वर ने कोई ट्रैक नहीं दिया। समन्वय रोका जा रहा है, कुछ भी बदला नहीं गया।</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>लक्ष्य फ़ोल्डर से फ़ाइलें हटाएँ?</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>पिछले समन्वयों की {0} फ़ाइलें अब पसंदीदा में नहीं हैं। क्या उन्हें {1} से हटाया जाए?</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>फ़ाइलें हटाएँ</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>मौजूदा फ़ाइलें बदलें?</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>{1} में {0} फ़ाइलों का नाम किसी पसंदीदा ट्रैक जैसा है, लेकिन वे समन्वय से नहीं आईं या उसके बाद बदली गई हैं। क्या उन्हें सर्वर के संस्करण से बदला जाए?</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>फ़ाइलें बदलें</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>इसलिए कुछ भी हटाया नहीं गया।</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>{0} अतिरिक्त फ़ाइलें रखी गईं।</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>{0} मौजूदा फ़ाइलें नहीं बदली गईं।</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>सिंबॉलिक लिंक के पीछे के {0} ट्रैक छोड़े गए।</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>लक्ष्य फ़ोल्डर की {0} अन्य फ़ाइलें अछूती रहेंगी।</value>
+  </data>
 </root>

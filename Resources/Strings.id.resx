@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>Seberapa kuat aksen tampil. Pada 0 % penyorotan tetap ada, hanya tanpa warna.</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>Server hanya memberikan {0} dari {1} entri. Sinkronisasi dihentikan, tidak ada yang diubah.</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>Server sedang memindai pustakanya. Sinkronisasi dihentikan, tidak ada yang diubah. Silakan mulai lagi setelahnya.</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>Server tidak memberikan lagu apa pun. Sinkronisasi dihentikan, tidak ada yang diubah.</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>Server tidak memberikan lagu untuk {0} album favorit. Sinkronisasi dihentikan, tidak ada yang diubah.</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>Hapus file dari folder tujuan?</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>{0} file dari sinkronisasi sebelumnya tidak lagi termasuk favorit. Hapus dari {1}?</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>Hapus file</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>Ganti file yang sudah ada?</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>{0} file di {1} bernama sama dengan lagu favorit, tetapi bukan berasal dari sinkronisasi atau telah diubah sejak itu. Ganti dengan versi dari server?</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>Ganti file</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>Karena itu tidak ada yang dihapus.</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>{0} file berlebih dipertahankan.</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>{0} file yang sudah ada tidak diganti.</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>{0} lagu di balik tautan simbolis dilewati.</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>{0} file lain di folder tujuan dibiarkan.</value>
+  </data>
 </root>

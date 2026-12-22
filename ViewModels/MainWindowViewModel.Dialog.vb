@@ -149,6 +149,20 @@ Namespace ViewModels
             Return _dialogCompletion.Task
         End Function
 
+        ''' <summary>Dieselbe Rueckfrage fuer Anlaesse, die nicht vom letzten Handgriff kommen: ein
+        ''' laufender Abgleich, eine von aussen geoeffnete Wiedergabeliste. Sie wartet, bis eine schon
+        ''' offene Frage beantwortet ist, statt sie zu verneinen.</summary>
+        Public Async Function ShowConfirmWhenFreeAsync(title As String, message As String, details As String,
+                                                       confirmText As String, cancelText As String) As Task(Of Boolean)
+            While _dialogCompletion IsNot Nothing
+                Await _dialogCompletion.Task
+                ' Verdraengt eine andere Frage die offene, laeuft es hier weiter, BEVOR die neue
+                ' eingetragen ist. Ohne diese Runde kreiste die Schleife um die schon beantwortete.
+                Await Task.Yield()
+            End While
+            Return Await ShowConfirmAsync(title, message, details, confirmText, cancelText)
+        End Function
+
         Public Sub ConfirmDialog()
             CompleteDialog(True)
         End Sub

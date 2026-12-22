@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>Con qué intensidad se muestra el acento. Al 0 % se mantiene el resaltado, solo que sin color.</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>El servidor solo ha devuelto {0} de {1} entradas. La sincronización se detiene; no se ha cambiado nada.</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>El servidor está explorando su biblioteca. La sincronización se detiene; no se ha cambiado nada. Vuelve a iniciarla después.</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>El servidor no ha devuelto ninguna pista. La sincronización se detiene; no se ha cambiado nada.</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>El servidor no ha devuelto pistas de {0} álbumes favoritos. La sincronización se detiene; no se ha cambiado nada.</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>¿Eliminar archivos de la carpeta de destino?</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>{0} archivos de sincronizaciones anteriores ya no pertenecen a los favoritos. ¿Eliminarlos de {1}?</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>Eliminar archivos</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>¿Reemplazar los archivos existentes?</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>{0} archivos en {1} llevan el nombre de una pista favorita, pero no proceden de la sincronización o se han modificado desde entonces. ¿Reemplazarlos por la versión del servidor?</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>Reemplazar archivos</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>Por eso no se ha eliminado nada.</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>{0} archivos sobrantes conservados.</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>{0} archivos existentes no reemplazados.</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>{0} pistas tras enlaces simbólicos omitidas.</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>{0} archivos ajenos en la carpeta de destino quedan intactos.</value>
+  </data>
 </root>

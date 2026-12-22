@@ -647,16 +647,37 @@ Namespace Views
   ''' ihn ab. Die Entscheidung faellt im Dienst, weil dort der Lauf liegt - dieses Panel wird bei
   ''' jedem Oeffnen neu gebaut und wuesste von einem laufenden Abgleich sonst nichts.</summary>
   Private Sub OnSyncClick(sender As Object, e As RoutedEventArgs)
-   LyrionFavoriteSyncService.Toggle()
+   Dim viewModel = TryCast(DataContext, MainWindowViewModel)
+   LyrionFavoriteSyncService.Toggle(Function(question) AskFromBackground(viewModel, question))
   End Sub
+
+  ''' <summary>Stellt eine Rueckfrage des laufenden Abgleichs. Der Dienst fragt aus einem
+  ''' Hintergrundfaden, der Dialog gehoert dem Oberflaechenfaden. Gefragt wird ueber das
+  ''' Fenstermodell und nicht ueber dieses Panel: das kann bis dahin laengst geschlossen sein.</summary>
+  Private Shared Function AskFromBackground(viewModel As MainWindowViewModel, question As LyrionFavoriteSyncService.Question) As Threading.Tasks.Task(Of Boolean)
+   If viewModel Is Nothing Then Return Threading.Tasks.Task.FromResult(False)
+   Dim answer As New Threading.Tasks.TaskCompletionSource(Of Boolean)(Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously)
+   Avalonia.Threading.Dispatcher.UIThread.Post(
+    Async Sub()
+     Try
+      answer.TrySetResult(Await viewModel.ShowConfirmWhenFreeAsync(question.Title, question.Message, question.Details,
+                                                                   question.ConfirmText, LocalizationService.T("Abbrechen")))
+     Catch ex As Exception
+      DiagnosticLogService.LogException("Lyrion.Sync.Ask", ex)
+      answer.TrySetResult(False)
+     End Try
+    End Sub)
+   Return answer.Task
+  End Function
 
   Private Async Sub OnClearAllFavoritesClick(sender As Object, e As RoutedEventArgs)
    Dim viewModel = TryCast(DataContext, MainWindowViewModel)
    If viewModel Is Nothing OrElse LyrionTaskState.IsBusy Then Return
+   Dim server = AppSettingsService.ActiveLyrionServer.Snapshot()
    Dim confirmed = Await viewModel.ShowConfirmAsync(LocalizationService.T("Alle Album-Favoriten löschen?"),
                                                     LocalizationService.T("Dieser Vorgang kann nicht rückgängig gemacht werden."), String.Empty,
                                                     LocalizationService.T("Alle löschen"), LocalizationService.T("Abbrechen"))
-   If confirmed Then LyrionFavoriteSyncService.StartAllFavoritesCleanup()
+   If confirmed Then LyrionFavoriteSyncService.StartAllFavoritesCleanup(server)
   End Sub
 
   ''' <summary>Nimmt die Schlussmeldung weg. Einen LAUFENDEN Abgleich beendet dieser Knopf nicht -

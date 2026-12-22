@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>Intensité de l'accent. À 0 %, la mise en évidence reste, simplement sans couleur.</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>Le serveur n'a renvoyé que {0} entrées sur {1}. La synchronisation s'arrête, rien n'a été modifié.</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>Le serveur analyse actuellement sa bibliothèque. La synchronisation s'arrête, rien n'a été modifié. Relancez-la ensuite.</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>Le serveur n'a renvoyé aucune piste. La synchronisation s'arrête, rien n'a été modifié.</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>Le serveur n'a renvoyé aucune piste pour {0} albums favoris. La synchronisation s'arrête, rien n'a été modifié.</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>Supprimer des fichiers du dossier de destination ?</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>{0} fichiers issus de synchronisations précédentes ne font plus partie des favoris. Les supprimer de {1} ?</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>Supprimer les fichiers</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>Remplacer les fichiers existants ?</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>{0} fichiers dans {1} portent le nom d'une piste favorite, mais ne proviennent pas de la synchronisation ou ont été modifiés depuis. Les remplacer par la version du serveur ?</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>Remplacer les fichiers</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>C'est pourquoi rien n'a été supprimé.</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>{0} fichiers en trop conservés.</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>{0} fichiers existants non remplacés.</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>{0} pistes situées derrière des liens symboliques ignorées.</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>{0} autres fichiers du dossier de destination restent intacts.</value>
+  </data>
 </root>

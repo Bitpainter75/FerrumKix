@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>강조 색이 얼마나 강하게 보이는지입니다. 0 %에서도 강조는 남고 색만 사라집니다.</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>서버가 {1}개 항목 중 {0}개만 전달했습니다. 동기화를 중단하며 변경된 것은 없습니다.</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>서버가 지금 라이브러리를 검색하고 있습니다. 동기화를 중단하며 변경된 것은 없습니다. 끝난 뒤 다시 시작하세요.</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>서버가 트랙을 하나도 전달하지 않았습니다. 동기화를 중단하며 변경된 것은 없습니다.</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>즐겨찾기 앨범 {0}개에 대해 서버가 트랙을 전달하지 않았습니다. 동기화를 중단하며 변경된 것은 없습니다.</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>대상 폴더에서 파일을 삭제할까요?</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>이전 동기화에서 가져온 파일 {0}개가 더 이상 즐겨찾기에 속하지 않습니다. {1}에서 삭제할까요?</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>파일 삭제</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>기존 파일을 바꿀까요?</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>{1}에 있는 파일 {0}개가 즐겨찾기 트랙과 이름이 같지만 동기화로 가져온 것이 아니거나 이후에 변경되었습니다. 서버의 버전으로 바꿀까요?</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>파일 바꾸기</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>그래서 아무것도 제거하지 않았습니다.</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>남는 파일 {0}개를 유지했습니다.</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>기존 파일 {0}개는 바꾸지 않았습니다.</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>심볼릭 링크 뒤의 트랙 {0}개를 건너뛰었습니다.</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>대상 폴더의 다른 파일 {0}개는 그대로 둡니다.</value>
+  </data>
 </root>

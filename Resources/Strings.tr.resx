@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>Vurgunun ne kadar güçlü göründüğü. %0'da vurgu kalır, yalnızca renksiz.</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>Sunucu {1} kayıttan yalnızca {0} tanesini verdi. Eşitleme durduruluyor, hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>Sunucu şu anda kitaplığını tarıyor. Eşitleme durduruluyor, hiçbir şey değiştirilmedi. Lütfen sonra yeniden başlat.</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>Sunucu hiç parça vermedi. Eşitleme durduruluyor, hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>Sunucu {0} favori albüm için parça vermedi. Eşitleme durduruluyor, hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>Hedef klasörden dosyalar silinsin mi?</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>Önceki eşitlemelerden {0} dosya artık favorilere ait değil. {1} klasöründen silinsin mi?</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>Dosyaları sil</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>Mevcut dosyalar değiştirilsin mi?</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>{1} klasöründeki {0} dosya bir favori parçanın adını taşıyor, ancak eşitlemeden gelmiyor ya da o zamandan beri değiştirilmiş. Sunucudaki sürümle değiştirilsin mi?</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>Dosyaları değiştir</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>Bu yüzden hiçbir şey kaldırılmadı.</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>{0} fazla dosya korundu.</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>{0} mevcut dosya değiştirilmedi.</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>Sembolik bağlantıların arkasındaki {0} parça atlandı.</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>Hedef klasördeki {0} başka dosyaya dokunulmadı.</value>
+  </data>
 </root>

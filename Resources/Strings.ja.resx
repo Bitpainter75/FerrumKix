@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>アクセントの効き具合です。0 % でも強調は残り、色だけがなくなります。</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>サーバーは {1} 件中 {0} 件しか返しませんでした。同期を中止します。何も変更されていません。</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>サーバーは現在ライブラリをスキャンしています。同期を中止します。何も変更されていません。終了後にもう一度開始してください。</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>サーバーは曲を 1 つも返しませんでした。同期を中止します。何も変更されていません。</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>お気に入りアルバム {0} 件について、サーバーは曲を返しませんでした。同期を中止します。何も変更されていません。</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>保存先フォルダーからファイルを削除しますか?</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>以前の同期で取得した {0} 個のファイルはお気に入りに含まれなくなりました。{1} から削除しますか?</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>ファイルを削除</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>既存のファイルを置き換えますか?</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>{1} にある {0} 個のファイルはお気に入りの曲と同じ名前ですが、同期で取得したものではないか、その後変更されています。サーバーの版で置き換えますか?</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>ファイルを置き換え</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>そのため何も削除していません。</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>余分なファイル {0} 個を残しました。</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>既存のファイル {0} 個は置き換えていません。</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>シンボリックリンク先の {0} 曲を省略しました。</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>保存先フォルダーの他のファイル {0} 個はそのままです。</value>
+  </data>
 </root>

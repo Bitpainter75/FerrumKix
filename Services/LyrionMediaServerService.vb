@@ -76,7 +76,8 @@ Namespace Services
         '''
         ''' <para>Erst wird nur gezaehlt: die Anzahl steht im Kopf der Antwort, und ohne sie muesste
         ''' die Abfrage eine Obergrenze raten.</para></summary>
-        Public Shared Async Function GetAlbumsAsync(search As String, sort As AlbumSort, cancellationToken As CancellationToken, Optional bulk As Boolean = False) As Task(Of List(Of Album))
+        Public Shared Async Function GetAlbumsAsync(search As String, sort As AlbumSort, cancellationToken As CancellationToken, Optional bulk As Boolean = False,
+                                                    Optional server As LyrionServerProfile = Nothing, Optional requireComplete As Boolean = False) As Task(Of List(Of Album))
             Dim albums As New List(Of Album)()
             ' Die Volltextsuche des LMS-Albenbefehls findet je nach Serverversion nur Teile der
             ' Albumdaten (oft den Albumnamen, nicht aber den Album-Interpreten). Die Liste ist
@@ -86,12 +87,13 @@ Namespace Services
             ' Treffer verschlucken. Für eine Suche wird daher die vollständige Artist/Year-Liste
             ' als Quelle verwendet.
             Dim sourceSort = If(String.IsNullOrWhiteSpace(search), sort, AlbumSort.ArtistYear)
-            Dim probe = Await RequestAsync("", AlbumCommand(0, sourceSort), cancellationToken, bulk)
+            Dim probe = Await RequestAsync("", AlbumCommand(0, sourceSort), cancellationToken, bulk, server)
             Dim total As Integer
             If Not Integer.TryParse(Text(probe, "count"), NumberStyles.Integer, CultureInfo.InvariantCulture, total) OrElse total <= 0 Then Return albums
 
-            Dim result = Await RequestAsync("", AlbumCommand(total, sourceSort), cancellationToken, bulk)
+            Dim result = Await RequestAsync("", AlbumCommand(total, sourceSort), cancellationToken, bulk, server)
             Dim rows As JsonElement
+            If requireComplete Then CheckComplete(result, "albums_loop", total)
             If Not result.TryGetProperty("albums_loop", rows) OrElse rows.ValueKind <> JsonValueKind.Array Then Return albums
             For Each row In rows.EnumerateArray()
                 albums.Add(New Album With {.Id = Text(row, "id"), .Title = FirstText(row, "album", "title"), .Artist = FirstText(row, "artist", "albumartist"),
@@ -102,7 +104,7 @@ Namespace Services
                 ' Die Albenliste enthaelt keinen Liedtitel. Die Titelsuche liefert dazu die
                 ' betroffenen Album-IDs; so bleibt das Ergebnis ein Albengitter, findet aber
                 ' auch beispielsweise ein Album ueber einen einzelnen Song darauf.
-                Dim titleAlbumIds = Await FindAlbumIdsByTitleSearchAsync(search, cancellationToken, bulk)
+                Dim titleAlbumIds = Await FindAlbumIdsByTitleSearchAsync(search, cancellationToken, bulk, server)
                 albums = albums.Where(Function(album) MatchesSearch(album, search) OrElse titleAlbumIds.Contains(album.Id)).ToList()
             End If
             ' Suchergebnisse stammen aus dem lokalen Filter. Daher wird ihre gewählte Reihenfolge
@@ -168,15 +170,15 @@ Namespace Services
 
         ''' <summary>Ermittelt die Alben von Titeln, die der LMS-Volltextindex findet. Anders als
         ''' der <c>albums</c>-Befehl durchsucht <c>titles</c> auch Liedtitel zuverlässig.</summary>
-        Private Shared Async Function FindAlbumIdsByTitleSearchAsync(search As String, cancellationToken As CancellationToken, bulk As Boolean) As Task(Of HashSet(Of String))
+        Private Shared Async Function FindAlbumIdsByTitleSearchAsync(search As String, cancellationToken As CancellationToken, bulk As Boolean, server As LyrionServerProfile) As Task(Of HashSet(Of String))
             Dim ids As New HashSet(Of String)(StringComparer.Ordinal)
             Dim command = New String() {"titles", "0", "0", "tags:l", "search:" & search.Trim()}
-            Dim probe = Await RequestAsync("", command, cancellationToken, bulk)
+            Dim probe = Await RequestAsync("", command, cancellationToken, bulk, server)
             Dim total As Integer
             If Not Integer.TryParse(Text(probe, "count"), NumberStyles.Integer, CultureInfo.InvariantCulture, total) OrElse total <= 0 Then Return ids
 
             command(2) = total.ToString(CultureInfo.InvariantCulture)
-            Dim result = Await RequestAsync("", command, cancellationToken, bulk)
+            Dim result = Await RequestAsync("", command, cancellationToken, bulk, server)
             Dim rows As JsonElement
             If Not result.TryGetProperty("titles_loop", rows) OrElse rows.ValueKind <> JsonValueKind.Array Then Return ids
             For Each row In rows.EnumerateArray()
@@ -232,13 +234,15 @@ Namespace Services
 
         ''' <summary>Die Favoriteneintraege, die ALBEN sind. Einzelne Titel und Radiosender stehen
         ''' in derselben Liste und tragen andere Adressen.</summary>
-        Public Shared Async Function GetFavoriteEntriesAsync(cancellationToken As CancellationToken, Optional bulk As Boolean = False) As Task(Of List(Of FavoriteEntry))
+        Public Shared Async Function GetFavoriteEntriesAsync(cancellationToken As CancellationToken, Optional bulk As Boolean = False,
+                                                             Optional server As LyrionServerProfile = Nothing, Optional requireComplete As Boolean = False) As Task(Of List(Of FavoriteEntry))
             Dim entries As New List(Of FavoriteEntry)()
-            Dim probe = Await RequestAsync("", {"favorites", "items", "0", "0"}, cancellationToken, bulk)
+            Dim probe = Await RequestAsync("", {"favorites", "items", "0", "0"}, cancellationToken, bulk, server)
             Dim total As Integer
             If Not Integer.TryParse(Text(probe, "count"), NumberStyles.Integer, CultureInfo.InvariantCulture, total) OrElse total <= 0 Then Return entries
 
-            Dim result = Await RequestAsync("", {"favorites", "items", "0", total.ToString(CultureInfo.InvariantCulture), "want_url:1"}, cancellationToken, bulk)
+            Dim result = Await RequestAsync("", {"favorites", "items", "0", total.ToString(CultureInfo.InvariantCulture), "want_url:1"}, cancellationToken, bulk, server)
+            If requireComplete Then CheckComplete(result, "loop_loop", total)
             Dim rows As JsonElement
             If Not result.TryGetProperty("loop_loop", rows) OrElse rows.ValueKind <> JsonValueKind.Array Then Return entries
             For Each row In rows.EnumerateArray()
@@ -268,9 +272,9 @@ Namespace Services
 
         ''' <summary>Die Ordner, in denen der Server seine Medien liegen hat. Damit laesst sich der
         ''' serverseitige Teil eines Titelpfades abschneiden, ohne ihn irgendwo einzutragen.</summary>
-        Public Shared Async Function GetMediaDirsAsync(cancellationToken As CancellationToken) As Task(Of List(Of String))
+        Public Shared Async Function GetMediaDirsAsync(cancellationToken As CancellationToken, Optional server As LyrionServerProfile = Nothing) As Task(Of List(Of String))
             Dim folders As New List(Of String)()
-            Dim result = Await RequestAsync("", {"pref", "mediadirs", "?"}, cancellationToken, bulk:=True)
+            Dim result = Await RequestAsync("", {"pref", "mediadirs", "?"}, cancellationToken, bulk:=True, server:=server)
             Dim value As JsonElement
             If Not result.TryGetProperty("_p2", value) Then Return folders
             If value.ValueKind = JsonValueKind.Array Then
@@ -289,13 +293,15 @@ Namespace Services
         ''' Abfragen und rund vierzig Sekunden, waehrend die ganze Bibliothek in gut zwei Sekunden
         ''' herueberkommt. Die Antwort ist gross (Groessenordnung 20 MB bei 78000 Titeln), wird
         ''' aber nur fuer den Abgleich gebraucht und danach wieder freigegeben.</para></summary>
-        Public Shared Async Function GetAllLibraryTracksAsync(cancellationToken As CancellationToken) As Task(Of List(Of LibraryTrack))
+        Public Shared Async Function GetAllLibraryTracksAsync(cancellationToken As CancellationToken, Optional server As LyrionServerProfile = Nothing,
+                                                              Optional requireComplete As Boolean = False) As Task(Of List(Of LibraryTrack))
             Dim tracks As New List(Of LibraryTrack)()
-            Dim probe = Await RequestAsync("", {"tracks", "0", "0", "tags:u"}, cancellationToken, bulk:=True)
+            Dim probe = Await RequestAsync("", {"tracks", "0", "0", "tags:u"}, cancellationToken, bulk:=True, server:=server)
             Dim total As Integer
             If Not Integer.TryParse(Text(probe, "count"), NumberStyles.Integer, CultureInfo.InvariantCulture, total) OrElse total <= 0 Then Return tracks
 
-            Dim result = Await RequestAsync("", {"tracks", "0", total.ToString(CultureInfo.InvariantCulture), "tags:unfe"}, cancellationToken, bulk:=True)
+            Dim result = Await RequestAsync("", {"tracks", "0", total.ToString(CultureInfo.InvariantCulture), "tags:unfe"}, cancellationToken, bulk:=True, server:=server)
+            If requireComplete Then CheckComplete(result, "titles_loop", total)
             Dim rows As JsonElement
             If Not result.TryGetProperty("titles_loop", rows) OrElse rows.ValueKind <> JsonValueKind.Array Then Return tracks
             For Each row In rows.EnumerateArray()
@@ -350,8 +356,8 @@ Namespace Services
         ''' info:"/music/S/Sweet Cheater/..."  totaltime:"00:00:08"  rescan:1</code>
         ''' <para>Laeuft nichts, kommt nur <c>rescan:0</c> zurueck - dann fehlen alle uebrigen
         ''' Felder, und genau deshalb wird jedes einzeln und nachsichtig gelesen.</para></summary>
-        Public Shared Async Function GetScanProgressAsync(cancellationToken As CancellationToken) As Task(Of ScanProgress)
-            Dim result = Await RequestAsync("", {"rescanprogress"}, cancellationToken)
+        Public Shared Async Function GetScanProgressAsync(cancellationToken As CancellationToken, Optional server As LyrionServerProfile = Nothing) As Task(Of ScanProgress)
+            Dim result = Await RequestAsync("", {"rescanprogress"}, cancellationToken, server:=server)
             Dim progress As New ScanProgress With {.Running = Text(result, "rescan") = "1",
                                                    .TotalTime = Text(result, "totaltime")}
             If Not progress.Running Then Return progress
@@ -373,8 +379,8 @@ Namespace Services
 
         ''' <summary>Die Adresse, unter der der Server eine Titeldatei unveraendert herausgibt. Sie
         ''' liefert dieselben Bytes wie die Datei in der Ablage.</summary>
-        Public Shared Function DownloadUrl(trackId As String) As String
-            Dim baseUrl = AppSettingsService.ActiveLyrionServer.Url.Trim().TrimEnd("/"c)
+        Public Shared Function DownloadUrl(trackId As String, Optional server As LyrionServerProfile = Nothing) As String
+            Dim baseUrl = If(server, AppSettingsService.ActiveLyrionServer).Url.Trim().TrimEnd("/"c)
             If String.IsNullOrWhiteSpace(baseUrl) OrElse String.IsNullOrWhiteSpace(trackId) Then Return String.Empty
             Return baseUrl & "/music/" & Uri.EscapeDataString(trackId) & "/download"
         End Function
@@ -399,13 +405,13 @@ Namespace Services
         ''' Favoritenliste, nicht die Kennung des Eintrags. Sie verschiebt sich, sobald davor ein
         ''' Eintrag wegfaellt - wer eine Reihe von Eintraegen nach einer einmal geholten
         ''' Nummernliste loescht, trifft ab dem zweiten den falschen.</para></summary>
-        Public Shared Async Function DeleteFavoriteAsync(favoritesUrl As String, cancellationToken As CancellationToken) As Task(Of Boolean)
+        Public Shared Async Function DeleteFavoriteAsync(favoritesUrl As String, cancellationToken As CancellationToken, Optional server As LyrionServerProfile = Nothing) As Task(Of Boolean)
             If String.IsNullOrWhiteSpace(favoritesUrl) Then Return False
-            Dim existing = Await RequestAsync("", {"favorites", "exists", favoritesUrl}, cancellationToken)
+            Dim existing = Await RequestAsync("", {"favorites", "exists", favoritesUrl}, cancellationToken, server:=server)
             If Text(existing, "exists") <> "1" Then Return False
             Dim index = Text(existing, "index")
             If String.IsNullOrWhiteSpace(index) Then Return False
-            Await RequestAsync("", {"favorites", "delete", "item_id:" & index}, cancellationToken)
+            Await RequestAsync("", {"favorites", "delete", "item_id:" & index}, cancellationToken, server:=server)
             Return True
         End Function
 
@@ -457,9 +463,14 @@ Namespace Services
             Return baseUrl & "/music/" & Uri.EscapeDataString(songId) & "/download"
         End Function
         ''' <summary>Eine Abfrage an den Server. <paramref name="bulk"/> nimmt den Client mit dem
-        ''' langen Zeitlimit - fuer die Abfragen des Abgleichs, die Megabyte am Stueck holen.</summary>
-        Friend Shared Async Function RequestAsync(playerId As String, command As String(), cancellationToken As CancellationToken, Optional bulk As Boolean = False) As Task(Of JsonElement)
-            Dim baseUrl = AppSettingsService.ActiveLyrionServer.Url.Trim().TrimEnd("/"c)
+        ''' langen Zeitlimit - fuer die Abfragen des Abgleichs, die Megabyte am Stueck holen.
+        '''
+        ''' <para><paramref name="server"/> haelt einen laenger laufenden Vorgang bei dem Server, bei
+        ''' dem er begonnen hat. Ohne Angabe gilt der gerade gewaehlte, und der kann mitten in einem
+        ''' Lauf ein anderer werden.</para></summary>
+        Friend Shared Async Function RequestAsync(playerId As String, command As String(), cancellationToken As CancellationToken, Optional bulk As Boolean = False,
+                                                  Optional server As LyrionServerProfile = Nothing) As Task(Of JsonElement)
+            Dim baseUrl = If(server, AppSettingsService.ActiveLyrionServer).Url.Trim().TrimEnd("/"c)
             If String.IsNullOrWhiteSpace(baseUrl) Then Throw New InvalidOperationException(LocalizationService.T("Bitte zuerst die Adresse des Lyrion Media Server eintragen."))
             Dim body = JsonSerializer.Serialize(New With {.id = 3, .method = "slim.request", .params = New Object() {playerId, command}})
             Using response = Await If(bulk, BulkClient, Client).PostAsync(baseUrl & "/jsonrpc.js", New StringContent(body, Encoding.UTF8, "application/json"), cancellationToken)
@@ -469,6 +480,19 @@ Namespace Services
                 End Using
             End Using
         End Function
+
+        ''' <summary>Wirft, wenn der Server weniger Eintraege herausgibt, als er meldet. Verglichen wird
+        ''' mit der Anzahl aus DERSELBEN Antwort: bei den Favoriten zieht der Server ausgeblendete
+        ''' Eintraege erst dort ab.</summary>
+        Private Shared Sub CheckComplete(result As JsonElement, loopName As String, counted As Integer)
+            Dim expected As Integer
+            If Not Integer.TryParse(Text(result, "count"), NumberStyles.Integer, CultureInfo.InvariantCulture, expected) Then expected = counted
+            Dim rows As JsonElement
+            Dim received = If(result.TryGetProperty(loopName, rows) AndAlso rows.ValueKind = JsonValueKind.Array, rows.GetArrayLength(), 0)
+            If received = expected Then Return
+            Throw New InvalidOperationException(LocalizationService.Format("Der Server hat nur {0} von {1} Einträgen geliefert. Der Abgleich bricht ab, es wurde nichts geändert.", received, expected))
+        End Sub
+
         Public Shared Function ArtworkUrl(album As Album) As String
             If album Is Nothing OrElse String.IsNullOrWhiteSpace(album.ArtworkTrackId) Then Return String.Empty
             Return AppSettingsService.ActiveLyrionServer.Url.Trim().TrimEnd("/"c) & "/music/" & Uri.EscapeDataString(album.ArtworkTrackId) & "/cover.jpg"

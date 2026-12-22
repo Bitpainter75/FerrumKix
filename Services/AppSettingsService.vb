@@ -181,6 +181,12 @@ Namespace Services
         Public Property SyncTargetPath As String = String.Empty
         Public Property RemotePlayerId As String = String.Empty
         Public Property RemotePlayerName As String = String.Empty
+
+        ''' <summary>Eine Momentaufnahme. Das Profil selbst haengt an den Einstellungen und aendert
+        ''' sich dort mit jedem Tastendruck; ein laufender Vorgang braucht einen festen Stand.</summary>
+        Friend Function Snapshot() As LyrionServerProfile
+            Return DirectCast(MemberwiseClone(), LyrionServerProfile)
+        End Function
     End Class
 
     ''' <summary>Ein Bildschirm und der Faktor, mit dem die Anwendung darauf vergroessert wird.</summary>

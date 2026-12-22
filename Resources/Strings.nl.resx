@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>Hoe sterk het accent doorkomt. Bij 0 % blijft de markering, alleen zonder kleur.</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>De server leverde slechts {0} van {1} vermeldingen. De synchronisatie stopt, er is niets gewijzigd.</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>De server doorzoekt op dit moment zijn bibliotheek. De synchronisatie stopt, er is niets gewijzigd. Start haar daarna opnieuw.</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>De server leverde geen nummers. De synchronisatie stopt, er is niets gewijzigd.</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>De server leverde geen nummers voor {0} favoriete albums. De synchronisatie stopt, er is niets gewijzigd.</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>Bestanden uit de doelmap verwijderen?</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>{0} bestanden van eerdere synchronisaties horen niet meer bij de favorieten. Moeten ze uit {1} worden verwijderd?</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>Bestanden verwijderen</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>Bestaande bestanden vervangen?</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>{0} bestanden in {1} dragen de naam van een favoriet nummer, maar komen niet van de synchronisatie of zijn sindsdien gewijzigd. Moeten ze door de versie van de server worden vervangen?</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>Bestanden vervangen</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>Daarom is er niets verwijderd.</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>{0} overtollige bestanden behouden.</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>{0} bestaande bestanden niet vervangen.</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>{0} nummers achter symbolische koppelingen overgeslagen.</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>{0} andere bestanden in de doelmap blijven ongemoeid.</value>
+  </data>
 </root>

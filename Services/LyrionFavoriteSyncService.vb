@@ -21,10 +21,11 @@ Namespace Services
     ''' Lauf sie wieder. Ein neu getaggter Titel wird damit nachgeholt, obwohl er gleich gross
     ''' geblieben ist; genau das uebersieht ein Abgleich, der allein auf die Groesse schaut.</para>
     '''
-    ''' <para>Was im Zielordner liegt und nicht mehr zu den Favoriten gehoert, wird geloescht, leer
-    ''' gewordene Ordner verschwinden mit. Der Zielordner traegt danach den Stand der Favoriten und
-    ''' nichts sonst. Geloescht wird ausschliesslich UNTERHALB des Zielordners, geprueft am
-    ''' aufgeloesten Pfad.</para>
+    ''' <para>Entfernt wird NUR, was ein frueherer Abgleich selbst in diesen Ordner geschrieben hat
+    ''' (<see cref="LyrionSyncManifest"/>), was seitdem niemand veraendert hat und was nicht mehr zu
+    ''' den Favoriten gehoert - und auch das erst nach einer Rueckfrage. Leer gewordene Ordner
+    ''' verschwinden mit. Alles andere im Zielordner bleibt liegen, und Verknuepfungen darin wird nie
+    ''' gefolgt.</para>
     '''
     ''' <para>DER LAUF GEHOERT DER ANWENDUNG, nicht der Ansicht: siehe
     ''' <see cref="Toggle"/>.</para></summary>
@@ -32,6 +33,8 @@ Namespace Services
 
         Private Sub New()
         End Sub
+
+        Private Const PartialSuffix As String = ".part"
 
         ' Eigener Client: der Abgleich laedt grosse Dateien und darf nicht am kurzen Zeitlimit der
         ' Bibliotheksabfragen haengen.
@@ -45,6 +48,9 @@ Namespace Services
             Public Property Size As Long
             ''' <summary>Aenderungszeit des Servers als Unix-Sekunden.</summary>
             Public Property ModifiedUnix As Long
+            ''' <summary>Was am Platz des Titels liegt, darf ersetzt werden: es stammt vom Abgleich,
+            ''' oder die Rueckfrage wurde bestaetigt.</summary>
+            Friend Property MayReplace As Boolean
         End Class
 
         ''' <summary>Was ein Lauf vorhat, ermittelt bevor er etwas anfasst.</summary>
@@ -52,8 +58,17 @@ Namespace Services
             Public Property TargetRoot As String = String.Empty
             ''' <summary>Was geholt werden muss, weil es fehlt oder sich geaendert hat.</summary>
             Public Property Fetch As New List(Of SyncTrack)()
-            ''' <summary>Vollstaendige Pfade im Zielordner, die nicht mehr dazugehoeren.</summary>
+            ''' <summary>Titel, an deren Platz schon eine andere Datei liegt, die nicht vom Abgleich
+            ''' stammt oder seitdem geaendert wurde. Ersetzt wird sie nur nach Rueckfrage.</summary>
+            Public Property Replace As New List(Of SyncTrack)()
+            ''' <summary>Dateien aus frueheren Abgleichen, die nicht mehr dazugehoeren, als Pfade
+            ''' unterhalb des Zielordners.</summary>
             Public Property Remove As New List(Of String)()
+            ''' <summary>Dateien im Zielordner, die nicht vom Abgleich stammen. Sie bleiben liegen.</summary>
+            Public Property Foreign As New List(Of String)()
+            ''' <summary>Titel, deren Platz hinter einer Verknuepfung liegt. Sie werden ausgelassen.</summary>
+            Public Property Linked As Integer
+            Friend Property Manifest As LyrionSyncManifest
             ''' <summary>Titel, die schon richtig im Zielordner liegen.</summary>
             Public Property UpToDate As Integer
             Public Property FavoriteAlbums As Integer
@@ -85,6 +100,15 @@ Namespace Services
             Public Property Cancelled As Boolean
         End Class
 
+        ''' <summary>Eine Rueckfrage, fertig uebersetzt. Gestellt wird sie von der Ansicht: der Dienst
+        ''' kennt keine Oberflaeche.</summary>
+        Public NotInheritable Class Question
+            Public Property Title As String = String.Empty
+            Public Property Message As String = String.Empty
+            Public Property Details As String = String.Empty
+            Public Property ConfirmText As String = String.Empty
+        End Class
+
 #Region "Der eine Lauf der Anwendung"
 
         ' Der Abgleich gehoert der ANWENDUNG und nicht der Lyrion-Ansicht: die wird bei jedem
@@ -102,6 +126,9 @@ Namespace Services
         ''' zu Beginn jedes Laufs geleert: eine Liste von vorgestern verleitete sonst dazu,
         ''' Eintraege zu loeschen, die es inzwischen wieder gibt.</summary>
         Private Shared _unresolved As New List(Of LyrionMediaServerService.FavoriteEntry)()
+        ''' <summary>Der Server, zu dem sie gehoeren. Bis zum Aufraeumen kann laengst ein anderer
+        ''' gewaehlt sein.</summary>
+        Private Shared _unresolvedServer As LyrionServerProfile
         ''' <summary>Der komplette Favoritenbestand wurde veraendert. Die Ansicht haelt eine
         ''' eigene, bereits geladene Favoritenmenge und muss sie danach neu vom Server holen.</summary>
         Public Shared Event AllFavoritesCleared As EventHandler
@@ -117,7 +144,9 @@ Namespace Services
         End Property
 
         ''' <summary>Startet den Abgleich, oder bricht den laufenden ab. EIN Knopf, EIN Lauf.</summary>
-        Public Shared Sub Toggle()
+        ''' <param name="ask">Stellt die Rueckfragen vor dem Entfernen und Ersetzen. Wird von einem
+        ''' Hintergrundfaden aus gerufen. Fehlt sie, gilt jede Frage als verneint.</param>
+        Public Shared Sub Toggle(ask As Func(Of Question, Task(Of Boolean)))
             ' Nur der eigene Vorgang wird abgebrochen: der Abgleichknopf soll kein Durchsuchen
             ' der Serverbibliothek beenden.
             If LyrionTaskState.RequestCancel(LyrionTaskState.Kind.Sync,
@@ -133,8 +162,9 @@ Namespace Services
                 Return
             End If
 
-            Dim target = AppSettingsService.ActiveLyrionServer.SyncTargetPath
-            If String.IsNullOrWhiteSpace(target) Then
+            ' Der ganze Lauf bleibt bei dem Server und dem Ordner, die beim Klick galten.
+            Dim server = AppSettingsService.ActiveLyrionServer.Snapshot()
+            If String.IsNullOrWhiteSpace(server.SyncTargetPath) Then
                 LyrionTaskState.SetStatus(LocalizationService.T("Bitte zuerst einen Zielordner für den Favoritenabgleich wählen."))
                 LyrionTaskState.Finish()
                 Return
@@ -145,7 +175,7 @@ Namespace Services
             ' tausenden Dateien und durchlaeuft den ganzen Zielordner, und die Antwort des Servers
             ' sind gut 20 MB JSON. Auf dem Oberflaechenfaden steht waehrenddessen das Fenster -
             ' und ein stehendes Fenster ist die unklarste Rueckmeldung von allen.
-            Task.Run(Function() RunOnceAsync(target, source.Token))
+            Task.Run(Function() RunOnceAsync(server, ask, source.Token))
         End Sub
 
         ''' <summary>Nimmt die Favoriteneintraege, die der letzte Lauf keinem Album zuordnen
@@ -157,10 +187,12 @@ Namespace Services
         ''' und ruft erst danach.</para></summary>
         Public Shared Sub StartUnresolvedCleanup()
             Dim entries As List(Of LyrionMediaServerService.FavoriteEntry)
+            Dim server As LyrionServerProfile
             SyncLock UnresolvedGate
                 entries = _unresolved.ToList()
+                server = _unresolvedServer
             End SyncLock
-            If entries.Count = 0 Then Return
+            If entries.Count = 0 OrElse server Is Nothing Then Return
 
             Dim source = LyrionTaskState.TryBegin(LyrionTaskState.Kind.Cleanup)
             If source Is Nothing Then
@@ -169,12 +201,14 @@ Namespace Services
             End If
 
             SetStatus(LocalizationService.Format("{0} Favoriten werden entfernt …", entries.Count))
-            Task.Run(Function() CleanUpOnceAsync(entries, source.Token))
+            Task.Run(Function() CleanUpOnceAsync(entries, server, source.Token))
         End Sub
 
         ''' <summary>Entfernt bewusst alle Album-Favoriten. Die Sicherheitsabfrage liegt in der
         ''' Ansicht; der Dienst bleibt auch hier ohne UI-Abhaengigkeit.</summary>
-        Public Shared Sub StartAllFavoritesCleanup()
+        ''' <param name="chosen">Der Server, fuer den die Sicherheitsabfrage bestaetigt wurde.</param>
+        Public Shared Sub StartAllFavoritesCleanup(chosen As LyrionServerProfile)
+            Dim server = chosen.Snapshot()
             Dim source = LyrionTaskState.TryBegin(LyrionTaskState.Kind.Cleanup)
             If source Is Nothing Then
                 LyrionTaskState.SetStatus(LocalizationService.T("Es läuft gerade ein anderer Lyrion-Vorgang."))
@@ -183,13 +217,13 @@ Namespace Services
             SetStatus(LocalizationService.T("Album-Favoriten werden geladen …"))
             Task.Run(Async Function()
                          Try
-                             Dim entries = Await LyrionMediaServerService.GetFavoriteEntriesAsync(source.Token, bulk:=True)
+                             Dim entries = Await LyrionMediaServerService.GetFavoriteEntriesAsync(source.Token, bulk:=True, server:=server)
                              If entries.Count = 0 Then
                                  LyrionTaskState.SetStatus(LocalizationService.T("Keine Album-Favoriten vorhanden."))
                                  LyrionTaskState.Finish()
                              Else
                                  SetStatus(LocalizationService.Format("{0} Album-Favoriten werden entfernt …", entries.Count))
-                                 Await CleanUpOnceAsync(entries, source.Token)
+                                 Await CleanUpOnceAsync(entries, server, source.Token)
                              End If
                              RaiseEvent AllFavoritesCleared(Nothing, EventArgs.Empty)
                          Catch ex As Exception
@@ -202,6 +236,7 @@ Namespace Services
         End Sub
 
         Private Shared Async Function CleanUpOnceAsync(entries As List(Of LyrionMediaServerService.FavoriteEntry),
+                                                       server As LyrionServerProfile,
                                                        token As CancellationToken) As Task
             Dim removed = 0
             Dim missing = 0
@@ -214,7 +249,7 @@ Namespace Services
                         ' Einzeln und jedes Mal frisch nachgeschlagen: die Nummer eines Eintrags
                         ' ist seine STELLE in der Liste und verschiebt sich mit jedem Loeschen
                         ' davor. Siehe LyrionMediaServerService.DeleteFavoriteAsync.
-                        If Await LyrionMediaServerService.DeleteFavoriteAsync(entry.Url, token) Then
+                        If Await LyrionMediaServerService.DeleteFavoriteAsync(entry.Url, token, server) Then
                             removed += 1
                         Else
                             ' Schon weg - anderswo entfernt. Zaehlt trotzdem als erledigt.
@@ -252,14 +287,16 @@ Namespace Services
         ''' <summary>Der ganze Lauf mit seinen Meldungen. Faengt ALLES: ein Fehlschlag darf hier
         ''' nicht als unbeachtete Ausnahme eines Hintergrundfadens enden, sondern gehoert in die
         ''' Statuszeile.</summary>
-        Private Shared Async Function RunOnceAsync(targetRoot As String, token As CancellationToken) As Task
+        Private Shared Async Function RunOnceAsync(server As LyrionServerProfile, ask As Func(Of Question, Task(Of Boolean)),
+                                                   token As CancellationToken) As Task
             SyncLock UnresolvedGate
                 _unresolved.Clear()
             End SyncLock
             Try
-                Dim plan = Await BuildPlanAsync(targetRoot, AddressOf SetStatus, token)
+                Dim plan = Await BuildPlanAsync(server, AddressOf SetStatus, token)
                 SyncLock UnresolvedGate
                     _unresolved = plan.Unresolved.ToList()
+                    _unresolvedServer = server
                 End SyncLock
 
                 If plan.Unresolved.Count > 0 Then
@@ -270,19 +307,42 @@ Namespace Services
                         String.Join(", ", plan.Unresolved.Select(Function(entry) $"{entry.Name} [{entry.Url}]")))
                 End If
 
+                If plan.Foreign.Count > 0 Then
+                    DiagnosticLogService.LogAlways("Lyrion.Sync",
+                        $"{plan.Foreign.Count} Dateien stammen nicht vom Abgleich und bleiben liegen: " &
+                        ListPaths(plan.Foreign, ", "))
+                End If
+                TidyUp(plan)
+
+                Dim keptExisting = 0
+                If plan.Replace.Count > 0 Then
+                    If Await AskAsync(ask, ReplaceQuestion(plan)) Then
+                        For Each track In plan.Replace : track.MayReplace = True : Next
+                        plan.Fetch.AddRange(plan.Replace)
+                    Else
+                        keptExisting = plan.Replace.Count
+                    End If
+                    plan.Replace.Clear()
+                End If
+                Dim keptObsolete = 0
+                If plan.Remove.Count > 0 AndAlso Not Await AskAsync(ask, RemoveQuestion(plan)) Then
+                    keptObsolete = plan.Remove.Count
+                    plan.Remove.Clear()
+                End If
+
                 If Not plan.HasWork Then
-                    SetStatus(WithNotes(LocalizationService.Format("Abgleich: nichts zu tun, {0} Titel sind aktuell.", plan.UpToDate), plan, Nothing))
+                    SetStatus(WithNotes(LocalizationService.Format("Abgleich: nichts zu tun, {0} Titel sind aktuell.", plan.UpToDate), plan, Nothing, keptExisting, keptObsolete))
                     Return
                 End If
 
                 SetStatus(LocalizationService.Format("Abgleich: {0} Titel holen ({1}), {2} entfernen …",
                                                      plan.Fetch.Count, FormatBytes(plan.BytesToFetch), plan.Remove.Count))
-                Dim result = Await RunAsync(plan, AddressOf SetStatus, token)
+                Dim result = Await RunAsync(plan, server, AddressOf SetStatus, token)
 
                 Dim template = If(result.Cancelled,
                                   "Abgleich abgebrochen: {0} geholt ({1}), {2} entfernt.",
                                   "Abgleich fertig: {0} geholt ({1}), {2} entfernt.")
-                SetStatus(WithNotes(LocalizationService.Format(template, result.Fetched, FormatBytes(result.BytesFetched), result.Removed), plan, result))
+                SetStatus(WithNotes(LocalizationService.Format(template, result.Fetched, FormatBytes(result.BytesFetched), result.Removed), plan, result, keptExisting, keptObsolete))
             Catch ex As OperationCanceledException When token.IsCancellationRequested
                 ' Abgebrochen, bevor der Plan stand - geholt wurde dann noch nichts.
                 SetStatus(LocalizationService.T("Abgleich abgebrochen."))
@@ -303,34 +363,69 @@ Namespace Services
         ''' <summary>Haengt an eine Schlussmeldung an, was sonst unter den Tisch fiele: gescheiterte
         ''' Dateien und Favoriten ohne Album. Beides steht auch bei "nichts zu tun" da - sonst
         ''' meldet ein zweiter Lauf Ruhe, obwohl zwei Favoriten weiterhin niemand aufloest.</summary>
-        Private Shared Function WithNotes(text As String, plan As SyncPlan, result As SyncResult) As String
+        Private Shared Function WithNotes(text As String, plan As SyncPlan, result As SyncResult,
+                                          keptExisting As Integer, keptObsolete As Integer) As String
             If result IsNot Nothing AndAlso result.Failed > 0 Then
                 text &= " " & LocalizationService.Format("{0} fehlgeschlagen, siehe Protokoll.", result.Failed)
+                If plan.Remove.Count > 0 AndAlso Not result.Cancelled Then text &= " " & LocalizationService.T("Deshalb wurde nichts entfernt.")
             End If
+            If keptObsolete > 0 Then text &= " " & LocalizationService.Format("{0} überzählige Dateien behalten.", keptObsolete)
+            If keptExisting > 0 Then text &= " " & LocalizationService.Format("{0} vorhandene Dateien nicht ersetzt.", keptExisting)
+            If plan.Linked > 0 Then text &= " " & LocalizationService.Format("{0} Titel hinter Verknüpfungen übersprungen.", plan.Linked)
+            If plan.Foreign.Count > 0 Then text &= " " & LocalizationService.Format("{0} andere Dateien im Zielordner bleiben unberührt.", plan.Foreign.Count)
             If plan IsNot Nothing AndAlso plan.Unresolved.Count > 0 Then
                 text &= " " & LocalizationService.Format("{0} Favoriten ohne passendes Album übersprungen.", plan.Unresolved.Count)
             End If
             Return text
         End Function
 
+        Private Shared Async Function AskAsync(ask As Func(Of Question, Task(Of Boolean)), question As Question) As Task(Of Boolean)
+            Return ask IsNot Nothing AndAlso Await ask(question)
+        End Function
+
+        Private Shared Function RemoveQuestion(plan As SyncPlan) As Question
+            Return New Question With {
+                .Title = LocalizationService.T("Dateien aus dem Zielordner löschen?"),
+                .Message = LocalizationService.Format("{0} Dateien aus früheren Abgleichen gehören nicht mehr zu den Favoriten. Sollen sie aus {1} gelöscht werden?", plan.Remove.Count, plan.TargetRoot),
+                .Details = ListPaths(plan.Remove, Environment.NewLine),
+                .ConfirmText = LocalizationService.T("Dateien löschen")}
+        End Function
+
+        Private Shared Function ReplaceQuestion(plan As SyncPlan) As Question
+            Return New Question With {
+                .Title = LocalizationService.T("Vorhandene Dateien ersetzen?"),
+                .Message = LocalizationService.Format("{0} Dateien in {1} tragen den Namen eines Favoritentitels, stammen aber nicht vom Abgleich oder wurden seitdem geändert. Sollen sie durch die Fassung des Servers ersetzt werden?", plan.Replace.Count, plan.TargetRoot),
+                .Details = ListPaths(plan.Replace.Select(Function(track) track.RelativePath).ToList(), Environment.NewLine),
+                .ConfirmText = LocalizationService.T("Dateien ersetzen")}
+        End Function
+
+        ''' <summary>Die Pfade als Text, ab zweihundert abgeschnitten: mehr liest niemand, und die
+        ''' Anzahl steht ohnehin daneben.</summary>
+        Private Shared Function ListPaths(paths As List(Of String), separator As String) As String
+            Dim text = String.Join(separator, paths.Take(200))
+            Return If(paths.Count > 200, text & separator & "…", text)
+        End Function
+
 #End Region
 
         ''' <summary>Stellt fest, was zu tun ist. Fasst nichts an.</summary>
-        Public Shared Async Function BuildPlanAsync(targetRoot As String, report As Action(Of String), cancellationToken As CancellationToken) As Task(Of SyncPlan)
-            Dim plan As New SyncPlan With {.TargetRoot = NormalizeRoot(targetRoot)}
+        Public Shared Async Function BuildPlanAsync(server As LyrionServerProfile, report As Action(Of String), cancellationToken As CancellationToken) As Task(Of SyncPlan)
+            Dim plan As New SyncPlan With {.TargetRoot = NormalizeRoot(server.SyncTargetPath)}
             If plan.TargetRoot.Length = 0 Then
                 Throw New InvalidOperationException(LocalizationService.T("Bitte zuerst einen Zielordner für den Favoritenabgleich wählen."))
             End If
 
+            ' Waehrend der Server liest, sind Alben- und Titelliste in Bewegung.
+            Await RequireNoScanAsync(server, cancellationToken)
             report(LocalizationService.T("Alben werden gelesen …"))
-            Dim albums = Await LyrionMediaServerService.GetAlbumsAsync(String.Empty, LyrionMediaServerService.AlbumSort.ArtistYear, cancellationToken, bulk:=True)
+            Dim albums = Await LyrionMediaServerService.GetAlbumsAsync(String.Empty, LyrionMediaServerService.AlbumSort.ArtistYear, cancellationToken, bulk:=True, server:=server, requireComplete:=True)
             Dim albumByFavoriteUrl As New Dictionary(Of String, String)(StringComparer.Ordinal)
             For Each album In albums
                 If album.FavoritesUrl.Length > 0 AndAlso album.Id.Length > 0 Then albumByFavoriteUrl(album.FavoritesUrl) = album.Id
             Next
 
             report(LocalizationService.T("Favoriten werden gelesen …"))
-            Dim favorites = Await LyrionMediaServerService.GetFavoriteEntriesAsync(cancellationToken, bulk:=True)
+            Dim favorites = Await LyrionMediaServerService.GetFavoriteEntriesAsync(cancellationToken, bulk:=True, server:=server, requireComplete:=True)
             Dim wantedAlbums As New HashSet(Of String)(StringComparer.Ordinal)
             For Each entry In favorites
                 Dim albumId As String = Nothing
@@ -352,9 +447,25 @@ Namespace Services
             End If
 
             report(LocalizationService.T("Titel werden gelesen …"))
-            Dim mediaDirs = Await LyrionMediaServerService.GetMediaDirsAsync(cancellationToken)
-            Dim tracks = Await LyrionMediaServerService.GetAllLibraryTracksAsync(cancellationToken)
+            Dim mediaDirs = Await LyrionMediaServerService.GetMediaDirsAsync(cancellationToken, server)
+            Dim tracks = Await LyrionMediaServerService.GetAllLibraryTracksAsync(cancellationToken, server, requireComplete:=True)
+            ' Noch einmal: der Durchlauf kann waehrend der Abfragen begonnen haben.
+            Await RequireNoScanAsync(server, cancellationToken)
             cancellationToken.ThrowIfCancellationRequested()
+
+            ' Fehlen Titel in der Antwort, sieht ihr Album aus, als gehoerte es nicht mehr dazu. Dann
+            ' lieber gar kein Lauf als einer, der den Bestand fuer ueberfluessig haelt.
+            If tracks.Count = 0 Then
+                Throw New InvalidOperationException(LocalizationService.T("Der Server liefert keine Titel. Der Abgleich bricht ab, es wurde nichts geändert."))
+            End If
+            Dim covered = New HashSet(Of String)(tracks.Where(Function(track) track.Id.Length > 0 AndAlso track.Url.Length > 0).
+                                                        Select(Function(track) track.AlbumId), StringComparer.Ordinal)
+            Dim bare = albums.Where(Function(album) wantedAlbums.Contains(album.Id) AndAlso Not covered.Contains(album.Id)).ToList()
+            If bare.Count > 0 Then
+                DiagnosticLogService.LogAlways("Lyrion.Sync", "Favoritenalben ohne Titel: " &
+                                               String.Join(", ", bare.Select(Function(album) $"{album.Artist} - {album.Title}")))
+                Throw New InvalidOperationException(LocalizationService.Format("Zu {0} Favoritenalben liefert der Server keine Titel. Der Abgleich bricht ab, es wurde nichts geändert.", bare.Count))
+            End If
 
             ' Der Sollstand: voller Zielpfad je Titel. Auf Linux wird zwischen Gross- und
             ' Kleinschreibung unterschieden, der Vergleich also Ordinal.
@@ -372,40 +483,109 @@ Namespace Services
                 End Try
                 ' Ein ".." in der Serveradresse duerfte nie aus dem Zielordner herausfuehren.
                 If IsInside(plan.TargetRoot, full) Then
-                    wanted(full) = New SyncTrack With {.Id = track.Id, .RelativePath = relative,
-                                                       .Size = track.Size, .ModifiedUnix = track.ModifiedUnix}
+                    ' Gefuehrt wird der bereinigte Pfad, damit er derselbe ist wie beim Durchsehen des Ordners.
+                    relative = Path.GetRelativePath(plan.TargetRoot, full)
+                    wanted(relative) = New SyncTrack With {.Id = track.Id, .RelativePath = relative,
+                                                           .Size = track.Size, .ModifiedUnix = track.ModifiedUnix}
                 End If
             Next
 
             report(LocalizationService.Format("Zielordner wird verglichen ({0} Titel) …", wanted.Count))
+            CompareTarget(plan, wanted, cancellationToken)
+            Return plan
+        End Function
+
+        Private Shared Async Function RequireNoScanAsync(server As LyrionServerProfile, cancellationToken As CancellationToken) As Task
+            Dim progress = Await LyrionMediaServerService.GetScanProgressAsync(cancellationToken, server)
+            If progress.Running Then
+                Throw New InvalidOperationException(LocalizationService.T("Der Server liest gerade seine Bibliothek ein. Der Abgleich bricht ab, es wurde nichts geändert. Bitte danach noch einmal starten."))
+            End If
+        End Function
+
+        ''' <summary>Haelt den Sollstand gegen den Zielordner und gegen die Liste dessen, was der
+        ''' Abgleich dort geschrieben hat. Liest nur.</summary>
+        Private Shared Sub CompareTarget(plan As SyncPlan, wanted As Dictionary(Of String, SyncTrack), cancellationToken As CancellationToken)
+            Dim manifest = LyrionSyncManifest.Load(plan.TargetRoot)
+            plan.Manifest = manifest
+            Dim links As New Dictionary(Of String, Boolean)(StringComparer.Ordinal)
+
+            ' Unterscheidet der Datentraeger Gross- und Kleinschreibung nicht, meint ein Eintrag in
+            ' anderer Schreibweise dieselbe Datei wie ein gewuenschter Titel. Ohne diesen Schritt
+            ' loeschte der Lauf, was er gerade fuer richtig befunden hat.
+            Dim wantedAnyCase = wanted.Keys.ToLookup(Function(relative) relative, StringComparer.OrdinalIgnoreCase)
+            Dim identity As New FileIdentity()
+            For Each relative In manifest.Files.Keys.Where(Function(entry) Not wanted.ContainsKey(entry)).ToList()
+                Dim twin = wantedAnyCase(relative).FirstOrDefault(
+                    Function(entry) identity.IsSameFile(Path.Combine(plan.TargetRoot, entry), Path.Combine(plan.TargetRoot, relative)))
+                If twin Is Nothing Then Continue For
+                manifest.Files(twin) = New LyrionSyncManifest.Line With {
+                    .Path = twin, .Size = manifest.Files(relative).Size, .Modified = manifest.Files(relative).Modified}
+                manifest.Files.Remove(relative)
+            Next
+
             For Each pair In wanted
                 cancellationToken.ThrowIfCancellationRequested()
-                Dim info As New FileInfo(pair.Key)
+                If IsBehindLink(plan.TargetRoot, pair.Key, links) Then
+                    plan.Linked += 1
+                    Continue For
+                End If
+                Dim info As New FileInfo(Path.Combine(plan.TargetRoot, pair.Key))
                 If info.Exists AndAlso info.Length = pair.Value.Size AndAlso ToUnix(info.LastWriteTimeUtc) = pair.Value.ModifiedUnix Then
                     plan.UpToDate += 1
-                Else
+                    ' Ein Zielordner aus der Zeit vor der Liste: was genau der Serverfassung
+                    ' entspricht, hat ein frueherer Abgleich geholt.
+                    If Not manifest.Existed Then manifest.Adopt(pair.Key, info)
+                ElseIf Not info.Exists OrElse manifest.IsOurs(pair.Key, info) Then
+                    pair.Value.MayReplace = info.Exists
                     plan.Fetch.Add(pair.Value)
+                Else
+                    plan.Replace.Add(pair.Value)
                 End If
             Next
 
-            If Directory.Exists(plan.TargetRoot) Then
-                Try
-                    For Each file In Directory.EnumerateFiles(plan.TargetRoot, "*", SearchOption.AllDirectories)
-                        cancellationToken.ThrowIfCancellationRequested()
-                        Dim full = Path.GetFullPath(file)
-                        If Not wanted.ContainsKey(full) Then plan.Remove.Add(full)
-                    Next
-                Catch ex As OperationCanceledException
-                    Throw
-                Catch ex As Exception
-                    ' Ein unlesbarer Unterordner darf den Lauf nicht kippen. Er wuerde sonst gar
-                    ' nichts holen, weil der Plan nie fertig wird - und der Grund stuende nur als
-                    ' nackte Ausnahme in der Statuszeile.
-                    DiagnosticLogService.LogAlways("Lyrion.Sync", $"{plan.TargetRoot}: {ex.Message}")
-                End Try
-            End If
-            Return plan
-        End Function
+            For Each relative In manifest.Files.Keys.Where(Function(entry) Not wanted.ContainsKey(entry)).ToList()
+                cancellationToken.ThrowIfCancellationRequested()
+                Dim full = Path.GetFullPath(Path.Combine(plan.TargetRoot, relative))
+                If IsInside(plan.TargetRoot, full) AndAlso Not IsBehindLink(plan.TargetRoot, relative, links) AndAlso
+                   manifest.IsOurs(relative, New FileInfo(full)) Then
+                    plan.Remove.Add(relative)
+                ElseIf Directory.Exists(plan.TargetRoot) Then
+                    ' Weg, oder inzwischen von jemand anderem veraendert: nicht mehr unsere. Fehlt der
+                    ' ganze Zielordner, ist er wohl nur nicht eingehaengt, und die Liste bleibt.
+                    manifest.Files.Remove(relative)
+                End If
+            Next
+
+            If Not Directory.Exists(plan.TargetRoot) Then Return
+            Dim known As New HashSet(Of String)(wanted.Keys.Concat(manifest.Files.Keys), StringComparer.OrdinalIgnoreCase)
+            known.UnionWith(manifest.Unfinished.Concat(wanted.Keys).Select(Function(relative) relative & PartialSuffix))
+            ' Verknuepfungen bleiben aussen vor, ihr Inhalt ebenso; ein unlesbarer Unterordner darf den
+            ' Lauf nicht kippen.
+            Dim options As New EnumerationOptions With {.RecurseSubdirectories = True, .IgnoreInaccessible = True,
+                                                        .AttributesToSkip = FileAttributes.ReparsePoint}
+            For Each entry In Directory.EnumerateFiles(plan.TargetRoot, "*", options)
+                cancellationToken.ThrowIfCancellationRequested()
+                Dim relative = Path.GetRelativePath(plan.TargetRoot, entry)
+                If Not known.Contains(relative) Then plan.Foreign.Add(relative)
+            Next
+        End Sub
+
+        ''' <summary>Was vor dem eigentlichen Lauf zu erledigen ist, auch wenn es sonst nichts zu tun
+        ''' gibt: die Liste schreiben und eigene Zwischendateien eines abgebrochenen Laufs
+        ''' wegraeumen.</summary>
+        Private Shared Sub TidyUp(plan As SyncPlan)
+            Dim links As New Dictionary(Of String, Boolean)(StringComparer.Ordinal)
+            Dim candidates = plan.Manifest.Unfinished.Concat(plan.Fetch.Concat(plan.Replace).Select(Function(track) track.RelativePath)).
+                                                      Concat(plan.Manifest.Files.Keys).Distinct(StringComparer.Ordinal).ToList()
+            For Each relative In candidates
+                Dim leftover = Path.GetFullPath(Path.Combine(plan.TargetRoot, relative & PartialSuffix))
+                If Not IsInside(plan.TargetRoot, leftover) OrElse Not File.Exists(leftover) Then Continue For
+                If IsBehindLink(plan.TargetRoot, relative & PartialSuffix, links) Then Continue For
+                DeleteAndPrune(plan.TargetRoot, leftover)
+            Next
+            If Directory.Exists(plan.TargetRoot) Then plan.Manifest.Unfinished.Clear()
+            plan.Manifest.Save()
+        End Sub
 
         ''' <summary>Fuehrt den Plan aus: erst holen, dann aufraeumen. In dieser Reihenfolge, damit
         ''' ein Abbruch mitten im Lauf nichts loescht, was noch nicht ersetzt wurde.
@@ -413,7 +593,7 @@ Namespace Services
         ''' <para>Ein Abbruch WIRFT NICHT, sondern gibt zurueck, was bis dahin geschafft wurde:
         ''' "Abgleich abgebrochen." allein laesst offen, ob dabei schon etwas im Zielordner
         ''' gelandet ist.</para></summary>
-        Public Shared Async Function RunAsync(plan As SyncPlan, report As Action(Of String), cancellationToken As CancellationToken) As Task(Of SyncResult)
+        Public Shared Async Function RunAsync(plan As SyncPlan, server As LyrionServerProfile, report As Action(Of String), cancellationToken As CancellationToken) As Task(Of SyncResult)
             Dim result As New SyncResult()
             Directory.CreateDirectory(plan.TargetRoot)
 
@@ -430,7 +610,7 @@ Namespace Services
                                                   done, plan.Fetch.Count, FormatBytes(bytesDone), FormatBytes(total),
                                                   Path.GetFileName(track.RelativePath)))
                 Try
-                    Await FetchAsync(plan.TargetRoot, track, cancellationToken)
+                    Await FetchAsync(plan, track, server, cancellationToken)
                     result.Fetched += 1
                     result.BytesFetched += track.Size
                 Catch ex As OperationCanceledException When cancellationToken.IsCancellationRequested
@@ -445,40 +625,49 @@ Namespace Services
                 bytesDone += track.Size
             Next
 
-            If plan.Remove.Count > 0 Then report(LocalizationService.Format("{0} überzählige Dateien werden entfernt …", plan.Remove.Count))
-            For Each obsolete In plan.Remove
-                If cancellationToken.IsCancellationRequested Then result.Cancelled = True : Return result
-                If Not IsInside(plan.TargetRoot, obsolete) Then Continue For
-                Try
-                    File.Delete(obsolete)
-                    result.Removed += 1
-                Catch ex As Exception
-                    DiagnosticLogService.LogAlways("Lyrion.Sync", $"{obsolete}: {ex.Message}")
-                End Try
-            Next
-            PruneEmptyDirectories(plan.TargetRoot)
+            ' Nach einem Fehlschlag wird nichts entfernt: fehlt eine Datei nur, weil sie auf dem Server
+            ' umgezogen ist und sich gerade nicht holen liess, waere sonst auch die alte weg.
+            If plan.Remove.Count > 0 AndAlso result.Failed = 0 Then
+                report(LocalizationService.Format("{0} überzählige Dateien werden entfernt …", plan.Remove.Count))
+                Dim links As New Dictionary(Of String, Boolean)(StringComparer.Ordinal)
+                For Each relative In plan.Remove
+                    If cancellationToken.IsCancellationRequested Then result.Cancelled = True : Exit For
+                    Dim obsolete = Path.GetFullPath(Path.Combine(plan.TargetRoot, relative))
+                    ' Zwischen Plan und Loeschen koennen Minuten liegen - deshalb noch einmal.
+                    If Not IsInside(plan.TargetRoot, obsolete) OrElse IsBehindLink(plan.TargetRoot, relative, links) OrElse
+                       Not plan.Manifest.IsOurs(relative, New FileInfo(obsolete)) Then Continue For
+                    If DeleteAndPrune(plan.TargetRoot, obsolete) Then
+                        plan.Manifest.Files.Remove(relative)
+                        result.Removed += 1
+                    End If
+                Next
+                plan.Manifest.Save()
+            End If
             Return result
         End Function
 
         ''' <summary>Holt einen Titel. Erst neben das Ziel unter ".part", dann an Ort und Stelle -
         ''' ein Abbruch mitten im Laden hinterlaesst so keine halbe Datei, die beim naechsten Lauf
         ''' fuer vollstaendig gehalten wird. Uebrig gebliebene ".part" raeumt der naechste Lauf
-        ''' ohnehin weg, sie gehoeren nicht zum Sollstand.</summary>
-        Private Shared Async Function FetchAsync(root As String, track As SyncTrack, cancellationToken As CancellationToken) As Task
-            Dim target = Path.Combine(root, track.RelativePath)
+        ''' weg; welche seine sind, steht in der Liste.</summary>
+        Private Shared Async Function FetchAsync(plan As SyncPlan, track As SyncTrack, server As LyrionServerProfile, cancellationToken As CancellationToken) As Task
+            Dim target = Path.Combine(plan.TargetRoot, track.RelativePath)
             Directory.CreateDirectory(Path.GetDirectoryName(target))
-            Dim temporary = target & ".part"
-            Using response = Await Client.GetAsync(LyrionMediaServerService.DownloadUrl(track.Id), HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+            Dim temporary = target & PartialSuffix
+            plan.Manifest.NoteStarted(track.RelativePath)
+            Using response = Await Client.GetAsync(LyrionMediaServerService.DownloadUrl(track.Id, server), HttpCompletionOption.ResponseHeadersRead, cancellationToken)
                 response.EnsureSuccessStatusCode()
                 Using source = Await response.Content.ReadAsStreamAsync(cancellationToken),
                       destination = New FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync:=True)
                     Await source.CopyToAsync(destination, cancellationToken)
                 End Using
             End Using
-            File.Move(temporary, target, overwrite:=True)
+            ' Ohne Freigabe nie ueber etwas hinweg: seit dem Plan kann dort eine Datei entstanden sein.
+            File.Move(temporary, target, overwrite:=track.MayReplace)
             ' Ohne dieses Aufpraegen truege die Datei die Zeit des Ladens, und der naechste Lauf
             ' hielte sie fuer veraendert - er lade jedes Mal alles erneut.
             File.SetLastWriteTimeUtc(target, DateTime.UnixEpoch.AddSeconds(track.ModifiedUnix))
+            plan.Manifest.NoteFetched(track.RelativePath, New FileInfo(target))
         End Function
 
         ''' <summary>Der Pfad unterhalb des Zielordners, aus der Serveradresse eines Titels. Der
@@ -521,22 +710,41 @@ Namespace Services
             Return candidate.StartsWith(fence, StringComparison.Ordinal)
         End Function
 
-        ''' <summary>Entfernt leer gewordene Ordner, von innen nach aussen. Der Zielordner selbst
-        ''' bleibt stehen, auch wenn nichts mehr darin liegt.</summary>
-        Private Shared Sub PruneEmptyDirectories(root As String)
+        ''' <summary>Ob der Pfad selbst oder ein Ordner auf dem Weg dorthin eine Verknuepfung ist. Der
+        ''' Zielordner darf eine sein: den hat der Nutzer so gewaehlt.</summary>
+        Private Shared Function IsBehindLink(root As String, relative As String, seen As Dictionary(Of String, Boolean)) As Boolean
+            Dim folder = Path.GetDirectoryName(relative)
+            If Not String.IsNullOrEmpty(folder) Then
+                Dim linked As Boolean
+                If Not seen.TryGetValue(folder, linked) Then
+                    linked = IsBehindLink(root, folder, seen)
+                    seen(folder) = linked
+                End If
+                If linked Then Return True
+            End If
+            Return FileIdentity.LinkTargetOf(Path.Combine(root, relative)) IsNot Nothing
+        End Function
+
+        ''' <summary>Loescht eine eigene Datei und die Ordner, die dadurch leer werden. Leere Ordner,
+        ''' aus denen nichts geloescht wurde, gehen den Abgleich nichts an.</summary>
+        Private Shared Function DeleteAndPrune(root As String, target As String) As Boolean
             Try
-                For Each folder In Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories).
-                                            OrderByDescending(Function(entry) entry.Length)
-                    Try
-                        If Not Directory.EnumerateFileSystemEntries(folder).Any() Then Directory.Delete(folder)
-                    Catch ex As Exception
-                        DiagnosticLogService.LogAlways("Lyrion.Sync", $"{folder}: {ex.Message}")
-                    End Try
-                Next
+                File.Delete(target)
             Catch ex As Exception
-                DiagnosticLogService.LogAlways("Lyrion.Sync", ex.Message)
+                DiagnosticLogService.LogAlways("Lyrion.Sync", $"{target}: {ex.Message}")
+                Return False
             End Try
-        End Sub
+            Try
+                Dim folder = Path.GetDirectoryName(target)
+                While IsInside(root, folder) AndAlso Not Directory.EnumerateFileSystemEntries(folder).Any()
+                    Directory.Delete(folder)
+                    folder = Path.GetDirectoryName(folder)
+                End While
+            Catch ex As Exception
+                DiagnosticLogService.LogAlways("Lyrion.Sync", $"{target}: {ex.Message}")
+            End Try
+            Return True
+        End Function
 
         Private Shared Function ToUnix(value As Date) As Long
             Return CLng(Math.Floor((value - Date.UnixEpoch).TotalSeconds))

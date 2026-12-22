@@ -828,4 +828,49 @@
   <data name="Wie_kr_ftig_der_Akzent_wirkt_Bei_0_bleibt_die_He_0e467c0f" xml:space="preserve">
     <value>ความเข้มของสีเน้น ที่ 0 % การเน้นยังคงอยู่ เพียงแต่ไม่มีสี</value>
   </data>
+  <data name="Der_Server_hat_nur_0_von_1_Eintr_gen_geliefert_D_dac18a99" xml:space="preserve">
+    <value>เซิร์ฟเวอร์ส่งมาเพียง {0} จาก {1} รายการ การซิงก์จึงหยุดลง ไม่มีอะไรถูกเปลี่ยนแปลง</value>
+  </data>
+  <data name="Der_Server_liest_gerade_seine_Bibliothek_ein_Der_14878c23" xml:space="preserve">
+    <value>เซิร์ฟเวอร์กำลังสแกนคลังเพลงอยู่ การซิงก์จึงหยุดลง ไม่มีอะไรถูกเปลี่ยนแปลง โปรดเริ่มใหม่อีกครั้งภายหลัง</value>
+  </data>
+  <data name="Der_Server_liefert_keine_Titel_Der_Abgleich_bric_ba7d6f5a" xml:space="preserve">
+    <value>เซิร์ฟเวอร์ไม่ส่งเพลงใดมาเลย การซิงก์จึงหยุดลง ไม่มีอะไรถูกเปลี่ยนแปลง</value>
+  </data>
+  <data name="Zu_0_Favoritenalben_liefert_der_Server_keine_Tit_842bacd7" xml:space="preserve">
+    <value>เซิร์ฟเวอร์ไม่ส่งเพลงของอัลบั้มโปรด {0} อัลบั้ม การซิงก์จึงหยุดลง ไม่มีอะไรถูกเปลี่ยนแปลง</value>
+  </data>
+  <data name="Dateien_aus_dem_Zielordner_l_schen_56b443d6" xml:space="preserve">
+    <value>ลบไฟล์ออกจากโฟลเดอร์ปลายทางหรือไม่</value>
+  </data>
+  <data name="0_Dateien_aus_fr_heren_Abgleichen_geh_ren_nicht__6a71a7b2" xml:space="preserve">
+    <value>ไฟล์ {0} ไฟล์จากการซิงก์ครั้งก่อนไม่อยู่ในรายการโปรดแล้ว ต้องการลบออกจาก {1} หรือไม่</value>
+  </data>
+  <data name="Dateien_l_schen_3f7b88c9" xml:space="preserve">
+    <value>ลบไฟล์</value>
+  </data>
+  <data name="Vorhandene_Dateien_ersetzen_5ad20d31" xml:space="preserve">
+    <value>แทนที่ไฟล์ที่มีอยู่หรือไม่</value>
+  </data>
+  <data name="0_Dateien_in_1_tragen_den_Namen_eines_Favoritent_b296d1f6" xml:space="preserve">
+    <value>ไฟล์ {0} ไฟล์ใน {1} มีชื่อตรงกับเพลงโปรด แต่ไม่ได้มาจากการซิงก์หรือถูกแก้ไขหลังจากนั้น ต้องการแทนที่ด้วยไฟล์จากเซิร์ฟเวอร์หรือไม่</value>
+  </data>
+  <data name="Dateien_ersetzen_8a76c95a" xml:space="preserve">
+    <value>แทนที่ไฟล์</value>
+  </data>
+  <data name="Deshalb_wurde_nichts_entfernt_f4750b93" xml:space="preserve">
+    <value>จึงไม่มีการลบสิ่งใด</value>
+  </data>
+  <data name="0_berz_hlige_Dateien_behalten_183cda73" xml:space="preserve">
+    <value>เก็บไฟล์ส่วนเกินไว้ {0} ไฟล์</value>
+  </data>
+  <data name="0_vorhandene_Dateien_nicht_ersetzt_f74dd6f4" xml:space="preserve">
+    <value>ไม่ได้แทนที่ไฟล์ที่มีอยู่ {0} ไฟล์</value>
+  </data>
+  <data name="0_Titel_hinter_Verkn_pfungen_bersprungen_c69d8383" xml:space="preserve">
+    <value>ข้าม {0} เพลงที่อยู่หลังลิงก์สัญลักษณ์</value>
+  </data>
+  <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
+    <value>ไฟล์อื่น {0} ไฟล์ในโฟลเดอร์ปลายทางจะไม่ถูกแตะต้อง</value>
+  </data>
 </root>
