@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>Cílový soubor {0} patří ke zdrojům této úlohy a byl by přepsán. Zvolte jinou cílovou složku nebo jiný formát.</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>Soubor se po zápisu tagů nepodařilo správně přečíst, originál zůstal beze změny.</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>Disk je plný.</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>Uloženo {0} z {1} skladeb, všechny ostatní soubory zůstaly beze změny.</value>
+  </data>
 </root>

@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>Målfilen {0} är en av källorna i det här jobbet och skulle skrivas över. Välj en annan målmapp eller ett annat format.</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>Den taggade filen kunde inte läsas korrekt, originalet är oförändrat.</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>Disken är full.</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>{0} av {1} låtar sparade, alla andra filer är oförändrade.</value>
+  </data>
 </root>

@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>El archivo de destino {0} es una de las fuentes de este trabajo y se sobrescribiría. Elige otra carpeta de destino u otro formato.</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>El archivo etiquetado no se pudo leer correctamente; el original no ha cambiado.</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>El disco está lleno.</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>{0} de {1} pistas guardadas, los demás archivos no han cambiado.</value>
+  </data>
 </root>

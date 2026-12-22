@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>लक्ष्य फ़ाइल {0} इसी कार्य के स्रोतों में से है और अधिलेखित हो जाएगी। कृपया कोई दूसरा लक्ष्य फ़ोल्डर या प्रारूप चुनें।</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>टैग लिखने के बाद फ़ाइल ठीक से पढ़ी नहीं जा सकी, मूल फ़ाइल नहीं बदली गई।</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>डिस्क भर गई है।</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>{1} में से {0} ट्रैक सहेजे गए, बाकी सभी फ़ाइलें नहीं बदली गईं।</value>
+  </data>
 </root>

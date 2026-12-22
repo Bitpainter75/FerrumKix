@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>File tujuan {0} termasuk sumber tugas ini dan akan tertimpa. Pilih folder tujuan atau format lain.</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>File yang diberi tag tidak dapat dibaca dengan benar, file asli tidak berubah.</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>Disk penuh.</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>{0} dari {1} lagu disimpan, semua file lain tidak berubah.</value>
+  </data>
 </root>

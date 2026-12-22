@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>ไฟล์ปลายทาง {0} เป็นหนึ่งในไฟล์ต้นฉบับของงานนี้และจะถูกเขียนทับ โปรดเลือกโฟลเดอร์ปลายทางหรือรูปแบบอื่น</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>ไม่สามารถอ่านไฟล์ที่ติดแท็กได้อย่างถูกต้อง ไฟล์ต้นฉบับไม่เปลี่ยนแปลง</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>ดิสก์เต็ม</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>บันทึกแล้ว {0} จาก {1} เพลง ไฟล์อื่นทั้งหมดไม่เปลี่ยนแปลง</value>
+  </data>
 </root>

@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>目标文件 {0} 是此任务的源文件之一，将会被覆盖。请选择其他目标文件夹或其他格式。</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>写入标签后的文件无法正确读取，原文件保持不变。</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>磁盘已满。</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>已保存 {1} 首曲目中的 {0} 首，其他文件均未更改。</value>
+  </data>
 </root>

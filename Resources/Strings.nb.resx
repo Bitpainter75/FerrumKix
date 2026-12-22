@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>Målfilen {0} er en av kildene i denne jobben og ville blitt overskrevet. Velg en annen målmappe eller et annet format.</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>Den taggede filen kunne ikke leses riktig, originalen er uendret.</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>Disken er full.</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>{0} av {1} spor lagret, alle andre filer er uendret.</value>
+  </data>
 </root>

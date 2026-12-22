@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>Kohdetiedosto {0} on yksi tämän työn lähteistä ja korvautuisi. Valitse toinen kohdekansio tai muoto.</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>Tiedostoa ei voitu lukea oikein tunnisteiden kirjoittamisen jälkeen, alkuperäinen säilyi ennallaan.</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>Levy on täynnä.</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>{0}/{1} kappaletta tallennettu, kaikki muut tiedostot ovat ennallaan.</value>
+  </data>
 </root>

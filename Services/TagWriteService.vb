@@ -57,6 +57,87 @@ Namespace Services
         Public Shared Function Write(filePath As String, values As Values, Optional rename As Boolean = True) As String
             If Not CanWrite(filePath) Then Throw New ArgumentException(LocalizationService.T("Dieses Dateiformat kann nicht getaggt werden."))
             If values Is Nothing Then Throw New ArgumentNullException(NameOf(values))
+            ReplaceWithTagged(filePath, Sub(temporary) WriteTags(temporary, values))
+            Dim target = If(rename, RenameForTags(filePath, values), filePath)
+            ' Die Datei hat jetzt ein anderes Bild - und moeglicherweise einen anderen Namen. Beide
+            ' Pfade muessen aus dem Zwischenspeicher, sonst zeigt die Anwendung weiter das alte
+            ' Cover samt seinem alten Mass.
+            CoverArtService.Invalidate(filePath, target)
+            Return target
+        End Function
+
+        ''' <summary>Taggt eine Kopie im selben Ordner und setzt sie erst an den Platz der Datei, wenn
+        ''' sie vollstaendig auf dem Datentraeger liegt und sich wieder lesen laesst. TagLib schreibt
+        ''' sonst in die Datei selbst und verschiebt dabei den Ton: ein voller Datentraeger oder ein
+        ''' abgezogenes Laufwerk hinterliesse eine zerstoerte Datei.
+        '''
+        ''' <para>Eine Verknuepfung bleibt eine, ersetzt wird ihr Ziel. Ein Player, der die Datei offen
+        ''' hat, liest die alte Fassung zu Ende.</para></summary>
+        Private Shared Sub ReplaceWithTagged(filePath As String, write As Action(Of String))
+            Dim original = If(File.ResolveLinkTarget(filePath, returnFinalTarget:=True)?.FullName, Path.GetFullPath(filePath))
+            ' Ersetzen koennte auch, wer die Datei selbst nicht aendern darf. Ein Schreibschutz gilt.
+            Using New FileStream(original, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite Or FileShare.Delete)
+            End Using
+            ' Die Endung bleibt: TagLib erkennt das Format daran.
+            Dim temporary = Path.Combine(Path.GetDirectoryName(original), $".ferrumkix-{Guid.NewGuid():N}.part{Path.GetExtension(filePath)}")
+            Try
+                File.Copy(original, temporary)
+                Dim duration = DurationOf(temporary)
+                write(temporary)
+                Using written As New FileStream(temporary, FileMode.Open, FileAccess.ReadWrite)
+                    written.Flush(flushToDisk:=True)
+                End Using
+                If Math.Abs((DurationOf(temporary) - duration).TotalSeconds) > 1 Then
+                    Throw New InvalidDataException(LocalizationService.T("Die getaggte Datei ließ sich nicht richtig lesen, das Original blieb unverändert."))
+                End If
+                PutInPlace(temporary, original)
+            Catch ex As IOException When IsDiskFull(ex)
+                Throw New DiskFullException(ex)
+            Finally
+                Try
+                    ' Fehlt das Original, ist die Zwischendatei die einzige Fassung, siehe PutInPlace.
+                    If File.Exists(original) Then File.Delete(temporary)
+                Catch ex As Exception
+                    DiagnosticLogService.LogAlways("Tags.Write", $"{temporary}: {ex.Message}")
+                End Try
+            End Try
+        End Sub
+
+        Private Shared Sub PutInPlace(temporary As String, original As String)
+            If OperatingSystem.IsWindows() Then
+                Try
+                    ' Behaelt Zugriffsrechte und Erstellzeit des Originals.
+                    File.Replace(temporary, original, Nothing)
+                    Return
+                Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is PlatformNotSupportedException
+                    ' FAT und manche Netzlaufwerke koennen das nicht. Schlaegt es spaet fehl, ist das
+                    ' Original schon weg und nur die Zwischendatei da.
+                End Try
+            End If
+            File.Move(temporary, original, overwrite:=True)
+        End Sub
+
+        Private Shared Function DurationOf(filePath As String) As TimeSpan
+            Using file = TagLib.File.Create(filePath)
+                Return If(file.Properties?.Duration, TimeSpan.Zero)
+            End Using
+        End Function
+
+        ''' <summary>Kein Platz mehr oder Kontingent erschoepft. Jede weitere Datei scheiterte ebenso.</summary>
+        Public NotInheritable Class DiskFullException
+            Inherits IOException
+            Public Sub New(inner As Exception)
+                MyBase.New(LocalizationService.T("Der Datenträger ist voll."), inner)
+            End Sub
+        End Class
+
+        Private Shared Function IsDiskFull(ex As IOException) As Boolean
+            Dim code = ex.HResult And &HFFFF
+            ' Windows: voll (112, 39) oder Kontingent (1295). Sonst ENOSPC und EDQUOT.
+            Return If(OperatingSystem.IsWindows(), code = 112 OrElse code = 39 OrElse code = 1295, code = 28 OrElse code = 122)
+        End Function
+
+        Private Shared Sub WriteTags(filePath As String, values As Values)
             Dim genre = SingleGenre(values.Genre)
             Dim isMp3 = String.Equals(Path.GetExtension(filePath), ".mp3", StringComparison.OrdinalIgnoreCase)
             Using file = TagLib.File.Create(filePath)
@@ -104,13 +185,7 @@ Namespace Services
                 End If
                 file.Save()
             End Using
-            Dim target = If(rename, RenameForTags(filePath, values), filePath)
-            ' Die Datei hat jetzt ein anderes Bild - und moeglicherweise einen anderen Namen. Beide
-            ' Pfade muessen aus dem Zwischenspeicher, sonst zeigt die Anwendung weiter das alte
-            ' Cover samt seinem alten Mass.
-            CoverArtService.Invalidate(filePath, target)
-            Return target
-        End Function
+        End Sub
 
         ''' <summary>Der eine Tag, den dieses Format traegt - angelegt, falls er noch fehlt.</summary>
         Private Shared Function PrimaryTag(file As TagLib.File) As TagLib.Tag

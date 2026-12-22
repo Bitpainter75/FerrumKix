@@ -306,11 +306,16 @@ Namespace Views
                              Return (Track:=row.Track, Title:=If(row.Title.Text, String.Empty), Number:=number)
                             End Function).ToList()
    Await Task.Run(Sub()
+   Dim saved = 0
    For Each edit In edits
     Try
      Dim disc = If(keepDisc, edit.Track.DiscNumber, discInput)
      Dim target = TagWriteService.Write(edit.Track.FilePath, New TagWriteService.Values With {.Artist = artist, .AlbumArtist = albumArtist, .Album = album, .Year = year, .Genre = genre, .AlbumSortOrder = sort, .DiscNumber = disc, .Title = edit.Title, .TrackNumber = edit.Number, .TotalTracks = edits.Count, .CoverSource = _cover})
      edit.Track.FilePath = target : edit.Track.Artist = artist : edit.Track.AlbumArtist = albumArtist : edit.Track.Album = album : edit.Track.Year = year : edit.Track.Genre = genre : edit.Track.AlbumSortOrder = sort : edit.Track.DiscNumber = disc : edit.Track.Title = edit.Title : edit.Track.TrackNumber = edit.Number
+     saved += 1
+    Catch ex As TagWriteService.DiskFullException
+     errors.Add(ex.Message & " " & LocalizationService.Format("{0} von {1} Titeln gespeichert, alle übrigen Dateien sind unverändert.", saved, edits.Count))
+     Exit For
     Catch ex As Exception : errors.Add(Path.GetFileName(edit.Track.FilePath) & ": " & ex.Message) : End Try
    Next
    End Sub)

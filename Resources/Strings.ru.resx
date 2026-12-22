@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>Целевой файл {0} входит в источники этого задания и был бы перезаписан. Выберите другую целевую папку или другой формат.</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>Файл с новыми тегами не удалось правильно прочитать, оригинал не изменён.</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>Диск заполнен.</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>Сохранено треков: {0} из {1}, все остальные файлы не изменены.</value>
+  </data>
 </root>

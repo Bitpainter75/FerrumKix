@@ -894,4 +894,13 @@
   <data name="Die_Zieldatei_0_geh_rt_zu_den_Quellen_dieses_Auf_2627d504" xml:space="preserve">
     <value>Hedef dosya {0} bu işin kaynaklarından biri ve üzerine yazılırdı. Lütfen başka bir hedef klasör veya biçim seçin.</value>
   </data>
+  <data name="Die_getaggte_Datei_lie_sich_nicht_richtig_lesen__dc5e5791" xml:space="preserve">
+    <value>Etiketlenen dosya doğru okunamadı, özgün dosya değişmedi.</value>
+  </data>
+  <data name="Der_Datentr_ger_ist_voll_6479efdb" xml:space="preserve">
+    <value>Disk dolu.</value>
+  </data>
+  <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
+    <value>{1} parçadan {0} tanesi kaydedildi, diğer tüm dosyalar değişmedi.</value>
+  </data>
 </root>
