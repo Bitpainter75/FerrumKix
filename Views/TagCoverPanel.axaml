@@ -18,11 +18,19 @@
              Die Ruhewerte stehen MIT IN DEN STILVORLAGEN und nicht am Element: ein dort gesetzter
              Wert schlaegt in Avalonia jede Stilvorlage, und der Akzentrahmen kam deshalb nie zum
              Vorschein. Dieselbe Aufteilung wie bei Border.track-row in PlayerView.axaml. -->
+        <!-- In Ruhe ohne Rahmen: er schimmerte an den gerundeten Ecken als grauer Saum um das
+             Cover. Der Akzentrahmen kommt beim Ueberfahren nur, wenn ein Cover im Feld liegt, und
+             waehrend eines Ziehens immer, weil er dann das Ablageziel ausweist. Der graue Grund
+             gehoert allein zum Platzhalter mit Notensymbol; "has-cover" setzt ShowBitmap. -->
         <Style Selector="Border#CoverArea">
-            <Setter Property="BorderBrush" Value="{DynamicResource FP.Border.Subtle}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="#22FFFFFF"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
         </Style>
-        <Style Selector="views|TagCoverPanel.drop-active Border#CoverArea, views|TagCoverPanel:pointerover Border#CoverArea">
+        <Style Selector="Border#CoverArea.has-cover">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="views|TagCoverPanel.drop-active Border#CoverArea, views|TagCoverPanel:pointerover Border#CoverArea.has-cover">
             <Setter Property="BorderBrush" Value="{DynamicResource FP.Accent}"/>
             <Setter Property="BorderThickness" Value="3"/>
         </Style>
@@ -52,8 +60,7 @@
         <Border x:Name="CoverArea" CornerRadius="6"
                 ClipToBounds="True"
                 Width="{Binding CoverSize}"
-                Height="{Binding CoverSize}"
-                Background="#22FFFFFF">
+                Height="{Binding CoverSize}">
             <!-- Dieselben zwei Wege wie die Knoepfe darunter, direkt am Bild: wer ein Cover
                  ersetzen will, klickt zuerst auf das Cover. -->
             <Border.ContextMenu>

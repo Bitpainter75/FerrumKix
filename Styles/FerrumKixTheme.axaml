@@ -245,6 +245,21 @@
         <Setter Property="BorderThickness" Value="2"/>
     </Style>
 
+    <!-- Die Flaeche hinter dem Cover (Spieler und schmale Leiste). Grund und Rahmen nur fuer den
+         Platzhalter mit Notensymbol: unter einem Cover schimmerten sie an den gerundeten, geglaetteten
+         Ecken und Kanten als grauer Saum durch. -->
+    <Style Selector="Border.cover-frame">
+        <Setter Property="Background" Value="#22FFFFFF"/>
+    </Style>
+    <Style Selector="Border.cover-frame.framed">
+        <Setter Property="BorderBrush" Value="{DynamicResource FP.Border.Subtle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Border.cover-frame.has-cover">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+
     <Style Selector="Button.swatch">
         <Setter Property="Width" Value="28"/>
         <Setter Property="Height" Value="28"/>

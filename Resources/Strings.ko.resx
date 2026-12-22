@@ -909,4 +909,19 @@
   <data name="Dateien_behalten_5d8b5719" xml:space="preserve">
     <value>파일 유지</value>
   </data>
+  <data name="Volle_Akzentfarbe_1f7da1b7" xml:space="preserve">
+    <value>강조 색 그대로</value>
+  </data>
+  <data name="Akzentfarbe_leicht_ged_mpft_4e8b478b" xml:space="preserve">
+    <value>강조 색 약간 약하게</value>
+  </data>
+  <data name="Akzentfarbe_halb_ged_mpft_adee7980" xml:space="preserve">
+    <value>강조 색 절반으로 약하게</value>
+  </data>
+  <data name="Akzentfarbe_stark_ged_mpft_7ee632d4" xml:space="preserve">
+    <value>강조 색 크게 약하게</value>
+  </data>
+  <data name="Ohne_Farbe_die_Hervorhebung_bleibt_als_Helligkei_cdc2155d" xml:space="preserve">
+    <value>색 없음, 강조는 밝기로 남습니다</value>
+  </data>
 </root>

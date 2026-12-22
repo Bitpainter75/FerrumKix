@@ -909,4 +909,19 @@
   <data name="Dateien_behalten_5d8b5719" xml:space="preserve">
     <value>Dosyaları koru</value>
   </data>
+  <data name="Volle_Akzentfarbe_1f7da1b7" xml:space="preserve">
+    <value>Tam vurgu rengi</value>
+  </data>
+  <data name="Akzentfarbe_leicht_ged_mpft_4e8b478b" xml:space="preserve">
+    <value>Vurgu rengi biraz kısılmış</value>
+  </data>
+  <data name="Akzentfarbe_halb_ged_mpft_adee7980" xml:space="preserve">
+    <value>Vurgu rengi yarı yarıya kısılmış</value>
+  </data>
+  <data name="Akzentfarbe_stark_ged_mpft_7ee632d4" xml:space="preserve">
+    <value>Vurgu rengi çok kısılmış</value>
+  </data>
+  <data name="Ohne_Farbe_die_Hervorhebung_bleibt_als_Helligkei_cdc2155d" xml:space="preserve">
+    <value>Renksiz, vurgu parlaklık olarak kalır</value>
+  </data>
 </root>

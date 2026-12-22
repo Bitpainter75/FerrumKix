@@ -40,12 +40,11 @@
                              Spalte nicht auseinanderzieht. Ohne Bild bleibt ein Platzhalter mit
                              Notensymbol stehen statt einer Luecke. -->
                         <Border x:Name="CurrentCoverArea" CornerRadius="6"
+                                Classes="cover-frame framed"
+                                Classes.has-cover="{Binding HasCover}"
                                 ClipToBounds="True"
                                 Width="{Binding CoverSize}"
-                                Height="{Binding CoverSize}"
-                                Background="#22FFFFFF"
-                                BorderBrush="{DynamicResource FP.Border.Subtle}"
-                                BorderThickness="1">
+                                Height="{Binding CoverSize}">
                             <Border.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="Cover speichern unter …" Click="OnSaveCurrentCoverClick" IsEnabled="{Binding HasCover}"/>

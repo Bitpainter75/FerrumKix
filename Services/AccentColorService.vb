@@ -126,6 +126,13 @@ Namespace Services
             SetBrush(app, "SystemControlHighlightAccentBrush", base)
         End Sub
 
+        ''' <summary>Die Akzentfarbe, wie sie bei einer Stufe wirkt: dieselbe Rechnung wie in Apply. Die
+        ''' Proben der Farbstaerke in den Einstellungen zeigen damit genau die Farbe, die die Oberflaeche
+        ''' danach traegt.</summary>
+        Public Shared Function DerivedColor(accent As String, strength As Integer) As Color
+            Return WithStrength(Color.Parse(Normalize(accent)), NormalizeStrength(strength))
+        End Function
+
         ''' <summary>Nimmt einer Farbe die Farbigkeit, ohne ihre HELLIGKEIT anzutasten. 100 laesst sie,
         ''' wie sie ist, 0 macht ein Grau daraus. Uebernommen aus FerrumPix.
         '''

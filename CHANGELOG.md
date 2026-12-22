@@ -42,6 +42,11 @@
 - Audio CD: swapping discs quickly no longer puts the titles of the old disc on the new one.
 - Lyrion: opening two albums quickly always shows the second one.
 - A damaged settings or playlist file is kept as `.bak` instead of being overwritten.
+- The colour strength in the settings looks as in FerrumPix: five samples showing the accent at
+  each strength, with the number below; they follow the chosen accent colour.
+- No more gray edge around the cover in the player, the slim bar and the tag editor. In the tag
+  editor, a frame in the accent colour appears only while the pointer is over a cover, and while
+  dragging an image onto it.
 
 ## 0.9.13
 

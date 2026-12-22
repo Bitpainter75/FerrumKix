@@ -29,7 +29,7 @@
 
             <!-- Das Cover, klein. Ohne Bild das Notensymbol wie in der grossen Ansicht. -->
             <Border Grid.Column="0" Width="34" Height="34" CornerRadius="4" ClipToBounds="True"
-                    Background="#22FFFFFF"
+                    Classes="cover-frame" Classes.has-cover="{Binding HasCover}"
                     IsHitTestVisible="False">
                 <Panel>
                     <Image Source="{Binding CurrentCover}" Stretch="UniformToFill" IsVisible="{Binding HasCover}"/>

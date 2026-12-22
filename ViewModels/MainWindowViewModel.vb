@@ -998,6 +998,14 @@ Namespace ViewModels
         Public ReadOnly Property SetAccentColorCommand As DelegateCommand
         Public ReadOnly Property SetAccentStrengthCommand As DelegateCommand
 
+        ''' <summary>Die gewaehlte Akzentfarbe als Hex. Die Proben der Farbstaerke rechnen daraus ihre
+        ''' Farbe und folgen so einem Wechsel der Akzentfarbe sofort.</summary>
+        Public ReadOnly Property AccentColor As String
+            Get
+                Return AppSettingsService.Current.AccentColor
+            End Get
+        End Property
+
         ''' <summary>Welche Farbstaerke gewaehlt ist. Die Einstellungen setzen daran den Rahmen um den
         ''' gewaehlten Knopf.</summary>
         Public ReadOnly Property IsAccentStrength100 As Boolean
@@ -1134,6 +1142,7 @@ Namespace ViewModels
             For Each choice In AccentChoices
                 choice.IsActive = String.Equals(choice.HexColor, normalized, StringComparison.OrdinalIgnoreCase)
             Next
+            RaisePropertyChanged(NameOf(AccentColor))
         End Sub
 
         ''' <summary>Wirkt sofort; geschrieben wird wie bei der Akzentfarbe beim Schliessen der

@@ -172,6 +172,7 @@ Namespace Views
             Dim previous = TryCast(image.Source, Bitmap)
             image.Source = bitmap
             FindControl(Of MenuItem)("SaveCoverMenuItem").IsEnabled = bitmap IsNot Nothing
+            FindControl(Of Border)("CoverArea").Classes.Set("has-cover", bitmap IsNot Nothing)
             Dim parts As New List(Of String)()
             If bitmap IsNot Nothing Then parts.Add($"{bitmap.PixelSize.Width} × {bitmap.PixelSize.Height}")
             If fileSize > 0 Then parts.Add(Track.FormatFileSize(fileSize))
