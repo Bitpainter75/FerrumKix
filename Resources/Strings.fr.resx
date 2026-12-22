@@ -873,4 +873,22 @@
   <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
     <value>{0} autres fichiers du dossier de destination restent intacts.</value>
   </data>
+  <data name="Zielordner_f_r_den_Favoritenabgleich_bernehmen_cf44e3bd" xml:space="preserve">
+    <value>Adopter ce dossier de destination pour la synchronisation des favoris ?</value>
+  </data>
+  <data name="Die_Wiedergabeliste_0_nennt_einen_Zielordner_f_r_ebffae67" xml:space="preserve">
+    <value>La liste de lecture {0} indique un dossier de destination pour la synchronisation des favoris. L'utiliser pour {1} ?</value>
+  </data>
+  <data name="Neu_0_77782ae1" xml:space="preserve">
+    <value>Nouveau : {0}</value>
+  </data>
+  <data name="Bisher_0_88bde51d" xml:space="preserve">
+    <value>Actuel : {0}</value>
+  </data>
+  <data name="Zielordner_bernehmen_1827ea53" xml:space="preserve">
+    <value>Adopter le dossier</value>
+  </data>
+  <data name="Nicht_bernehmen_875df7b3" xml:space="preserve">
+    <value>Ne rien changer</value>
+  </data>
 </root>

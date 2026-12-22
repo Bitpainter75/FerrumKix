@@ -1104,4 +1104,22 @@
   <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
     <value>{0} other files in the target folder are left untouched.</value>
   </data>
+  <data name="Zielordner_f_r_den_Favoritenabgleich_bernehmen_cf44e3bd" xml:space="preserve">
+    <value>Use this target folder for the favorites sync?</value>
+  </data>
+  <data name="Die_Wiedergabeliste_0_nennt_einen_Zielordner_f_r_ebffae67" xml:space="preserve">
+    <value>The playlist {0} names a target folder for the favorites sync. Use it for {1}?</value>
+  </data>
+  <data name="Neu_0_77782ae1" xml:space="preserve">
+    <value>New: {0}</value>
+  </data>
+  <data name="Bisher_0_88bde51d" xml:space="preserve">
+    <value>Current: {0}</value>
+  </data>
+  <data name="Zielordner_bernehmen_1827ea53" xml:space="preserve">
+    <value>Use target folder</value>
+  </data>
+  <data name="Nicht_bernehmen_875df7b3" xml:space="preserve">
+    <value>Leave unchanged</value>
+  </data>
 </root>

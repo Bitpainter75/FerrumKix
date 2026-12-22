@@ -873,4 +873,22 @@
   <data name="0_andere_Dateien_im_Zielordner_bleiben_unber_hrt_efcc88a5" xml:space="preserve">
     <value>{0} innych plików w folderze docelowym pozostaje bez zmian.</value>
   </data>
+  <data name="Zielordner_f_r_den_Favoritenabgleich_bernehmen_cf44e3bd" xml:space="preserve">
+    <value>Przejąć folder docelowy synchronizacji ulubionych?</value>
+  </data>
+  <data name="Die_Wiedergabeliste_0_nennt_einen_Zielordner_f_r_ebffae67" xml:space="preserve">
+    <value>Lista odtwarzania {0} podaje folder docelowy synchronizacji ulubionych. Czy ma obowiązywać dla {1}?</value>
+  </data>
+  <data name="Neu_0_77782ae1" xml:space="preserve">
+    <value>Nowy: {0}</value>
+  </data>
+  <data name="Bisher_0_88bde51d" xml:space="preserve">
+    <value>Dotychczasowy: {0}</value>
+  </data>
+  <data name="Zielordner_bernehmen_1827ea53" xml:space="preserve">
+    <value>Przejmij folder docelowy</value>
+  </data>
+  <data name="Nicht_bernehmen_875df7b3" xml:space="preserve">
+    <value>Nie zmieniaj</value>
+  </data>
 </root>

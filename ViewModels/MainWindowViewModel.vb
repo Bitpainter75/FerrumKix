@@ -657,14 +657,47 @@ Namespace ViewModels
         End Property
 
         ''' <summary>Ersetzt die lokale Liste durch die gelesene M3U. Das Einlesen der Tags bleibt
-        ''' derselbe Weg wie beim Hinzufuegen von Dateien.</summary>
+        ''' derselbe Weg wie beim Hinzufuegen von Dateien.
+        '''
+        ''' <para>Hier kommt jede M3U an, gleich ob aus dem Dialog, per Ablegen, aus dem Aufruf, von
+        ''' einem zweiten Aufruf oder ueber MPRIS.</para></summary>
         Public Async Function LoadM3uAsync(path As String) As Task
             Dim syncTarget As String = String.Empty
             Dim paths = M3uPlaylistService.Load(path, syncTarget)
             ClearPlaylist()
-            If Not String.IsNullOrWhiteSpace(syncTarget) Then LyrionSyncTargetPath = syncTarget
+            ' Nicht abgewartet: die Titel sollen da sein, auch solange niemand geantwortet hat.
+            OfferSyncTarget(path, syncTarget)
             Await AddPathsAsync(paths)
         End Function
+
+        ''' <summary>Fragt, ob der Zielordner aus einer Wiedergabeliste gelten soll. Eine solche Datei
+        ''' kann von irgendwem stammen, und in diesem Ordner schreibt und loescht der Abgleich. Ohne
+        ''' Zustimmung bleibt der eingestellte Ordner, wie er ist.</summary>
+        Private Async Sub OfferSyncTarget(playlistPath As String, syncTarget As String)
+            Try
+                Dim offered = If(syncTarget, String.Empty).Trim()
+                ' Der Server von jetzt, nicht der beim Beantworten der Frage gewaehlte.
+                Dim index = AppSettingsService.Current.ActiveLyrionServerIndex
+                Dim server = AppSettingsService.ActiveLyrionServer
+                Dim current = If(server.SyncTargetPath, String.Empty).Trim()
+                If offered.Length = 0 OrElse String.Equals(IO.Path.TrimEndingDirectorySeparator(offered),
+                                                           IO.Path.TrimEndingDirectorySeparator(current), StringComparison.Ordinal) Then Return
+
+                Dim details = LocalizationService.Format("Neu: {0}", offered)
+                If current.Length > 0 Then details &= Environment.NewLine & LocalizationService.Format("Bisher: {0}", current)
+                Dim confirmed = Await ShowConfirmWhenFreeAsync(
+                    LocalizationService.T("Zielordner für den Favoritenabgleich übernehmen?"),
+                    LocalizationService.Format("Die Wiedergabeliste {0} nennt einen Zielordner für den Favoritenabgleich. Soll er für {1} gelten?",
+                                               IO.Path.GetFileName(playlistPath), LyrionServerName(index)),
+                    details, LocalizationService.T("Zielordner übernehmen"), LocalizationService.T("Nicht übernehmen"))
+                If Not confirmed Then Return
+                server.SyncTargetPath = offered
+                AppSettingsService.Save()
+                RaisePropertyChanged(NameOf(LyrionSyncTargetPath))
+            Catch ex As Exception
+                DiagnosticLogService.LogException("Playlist.SyncTarget", ex)
+            End Try
+        End Sub
 
         Public Sub SaveM3u(path As String)
             M3uPlaylistService.Save(path, _tracks, AppSettingsService.ActiveLyrionServer.SyncTargetPath)
