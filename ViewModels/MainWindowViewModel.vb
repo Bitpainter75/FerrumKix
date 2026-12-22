@@ -1626,7 +1626,10 @@ Namespace ViewModels
             ' Die Adresse eines Lyrion-Streams steht in keiner gespeicherten Liste und liesse
             ' sich beim naechsten Start zu keiner Zeile machen. Dann bleibt der zuletzt gespielte
             ' oertliche Titel stehen, und das Fortsetzen landet wieder dort.
-            If Not _lyrionTracks.Contains(track) Then AppSettingsService.Current.LastTrackPath = track.Identity
+            If Not _lyrionTracks.Contains(track) Then
+                AppSettingsService.Current.LastTrackPath = track.Identity
+                AppSettingsService.Current.LastPositionSeconds = 0
+            End If
             LoadCoverAsync(track)
             If restarting Then _mpris?.NotifySeeked(0)
             PublishMpris()
@@ -2731,10 +2734,7 @@ Namespace ViewModels
             DisconnectFromSession()
             _shutdown.Cancel()
             _audioCdMonitor?.Dispose()
-            ' Die Stelle gehoert zum laufenden Titel. Bei einem Lyrion-Stream wurde sein Pfad
-            ' bewusst nicht gemerkt - dann darf auch seine Stelle nicht auf den zuletzt gemerkten
-            ' oertlichen Titel uebergehen.
-            If Not IsPlayingLyrion Then AppSettingsService.Current.LastPositionSeconds = _positionSeconds
+            RememberLocalPosition()
             SavePlaylist()
             AppSettingsService.Save()
             _player.Dispose()

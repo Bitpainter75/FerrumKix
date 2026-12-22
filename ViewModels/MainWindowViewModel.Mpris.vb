@@ -190,7 +190,7 @@ Namespace ViewModels
         End Sub
 
         Private Sub MprisPause()
-            If Not _isPlaying Then Return
+            If Not _isPlaying OrElse RemotePause() Then Return
             _player.Pause()
         End Sub
 

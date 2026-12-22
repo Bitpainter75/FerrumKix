@@ -54,7 +54,25 @@ Namespace ViewModels
             _remoteOwnsPlayback = False
             _remoteTrack = Nothing
             _remoteKey = String.Empty
+            RestoreLocalVolume()
             RaisePropertyChanged(NameOf(IsRemoteControl))
+        End Sub
+
+        ''' <summary>Der Regler stand auf der Lautstaerke des Geraets. Der oertliche Spieler hat seine
+        ''' behalten, und sie steht in den Einstellungen.</summary>
+        Private Sub RestoreLocalVolume()
+            SetField(_volume, Math.Clamp(AppSettingsService.Current.Volume, 0, 100), NameOf(Volume))
+            SetField(_isMuted, AppSettingsService.Current.Muted, NameOf(IsMuted))
+            RaisePropertyChanged(NameOf(VolumeIconSource))
+        End Sub
+
+        ''' <summary>Merkt sich die Stelle im gemerkten oertlichen Titel, damit das Fortsetzen dort
+        ''' beginnt. Laeuft gerade etwas anderes - ein Geraet, ein Lyrion-Stream, eine CD -, gehoert
+        ''' die angezeigte Stelle nicht dazu, und die gemerkte bleibt.</summary>
+        Private Sub RememberLocalPosition()
+            If _remoteOwnsPlayback OrElse _currentTrack Is Nothing Then Return
+            If Not String.Equals(_currentTrack.Identity, AppSettingsService.Current.LastTrackPath, StringComparison.Ordinal) Then Return
+            AppSettingsService.Current.LastPositionSeconds = _positionSeconds
         End Sub
 
         ''' <summary>Meldet sich beim Fernsteuerungsdienst an und nimmt ein gemerktes Geraet wieder
@@ -93,6 +111,7 @@ Namespace ViewModels
             If LyrionRemoteService.IsRemote Then
                 ' Zwei Tonquellen auf einmal will niemand: wer auf ein Geraet umschaltet, will dort
                 ' hoeren und nicht auch noch hier.
+                RememberLocalPosition()
                 _remoteOwnsPlayback = True
                 _player.Stop()
                 _isStopped = True
@@ -109,6 +128,7 @@ Namespace ViewModels
                 IsPlaying = False
                 PositionSeconds = 0
                 DurationSeconds = 0
+                RestoreLocalVolume()
                 RaiseCurrentTrackChanged()
                 UpdatePlayingRow()
                 PublishMpris()
@@ -189,6 +209,12 @@ Namespace ViewModels
             Return True
         End Function
 
+        Private Function RemotePause() As Boolean
+            If Not IsRemoteActive Then Return False
+            RemoteCall(AddressOf LyrionRemoteService.PauseAsync)
+            Return True
+        End Function
+
         Private Function RemoteStop() As Boolean
             If Not IsRemoteActive Then Return False
             RemoteCall(AddressOf LyrionRemoteService.StopAsync)
@@ -256,6 +282,7 @@ Namespace ViewModels
         Public Sub PlayLyrionAlbumRemote(albumId As String, trackIndex As Integer)
             If Not LyrionRemoteService.IsRemote Then Return
             ' Ab jetzt hoert man das Geraet - die Transportleiste gehoert ihm.
+            RememberLocalPosition()
             _remoteOwnsPlayback = True
             _player.Stop()
             _isStopped = True

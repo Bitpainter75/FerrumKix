@@ -279,6 +279,11 @@ Namespace Services
             End If
         End Function
 
+        ''' <summary>Haelt an und schaltet nie wieder ein: "pause" ohne Wert wechselt nur um.</summary>
+        Public Shared Function PauseAsync(cancellationToken As CancellationToken) As Task
+            Return SendAsync({"pause", "1"}, cancellationToken)
+        End Function
+
         Public Shared Function StopAsync(cancellationToken As CancellationToken) As Task
             Return SendAsync({"stop"}, cancellationToken)
         End Function
