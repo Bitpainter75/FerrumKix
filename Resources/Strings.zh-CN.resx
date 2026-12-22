@@ -903,4 +903,7 @@
   <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
     <value>已保存 {1} 首曲目中的 {0} 首，其他文件均未更改。</value>
   </data>
+  <data name="0_Dateien_lagen_schon_vor_dem_ersten_Abgleich_hi_ece79f2f" xml:space="preserve">
+    <value>有 {0} 个文件在首次同步之前就已存在。它们不再属于收藏，将予以保留。</value>
+  </data>
 </root>

@@ -903,4 +903,7 @@
   <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
     <value>{0} brani su {1} salvati, tutti gli altri file sono invariati.</value>
   </data>
+  <data name="0_Dateien_lagen_schon_vor_dem_ersten_Abgleich_hi_ece79f2f" xml:space="preserve">
+    <value>{0} file erano già qui prima della prima sincronizzazione. Non fanno più parte dei preferiti e vengono mantenuti.</value>
+  </data>
 </root>

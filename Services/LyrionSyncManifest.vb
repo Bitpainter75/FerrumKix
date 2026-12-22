@@ -28,6 +28,10 @@ Namespace Services
             Public Property Modified As Long
             ''' <summary>Der Titel war erst angefangen; uns gehoert nur die Zwischendatei.</summary>
             Public Property Started As Boolean
+            ''' <summary>Die Datei lag schon vor dem ersten Abgleich hier und glich der des Servers. Das
+            ''' kann ein Abgleich aus der Zeit vor der Liste gewesen sein, ebenso gut aber die eigene
+            ''' Musiksammlung. Sie wird deshalb nie geloescht und nie ungefragt ersetzt.</summary>
+            Public Property Adopted As Boolean
         End Class
 
         Private ReadOnly _root As String
@@ -75,13 +79,22 @@ Namespace Services
         ''' <summary>Ob an diesem Platz noch genau das liegt, was der Abgleich geschrieben hat. Zwei
         ''' Sekunden Spielraum, weil FAT Zeiten nur so genau fuehrt.</summary>
         Public Function IsOurs(relative As String, info As FileInfo) As Boolean
+            Return IsUnchanged(relative, info) AndAlso Not Files(relative).Adopted
+        End Function
+
+        ''' <summary>Ob an diesem Platz noch die Datei liegt, die schon vor dem ersten Abgleich da war.</summary>
+        Public Function IsAdopted(relative As String, info As FileInfo) As Boolean
+            Return IsUnchanged(relative, info) AndAlso Files(relative).Adopted
+        End Function
+
+        Private Function IsUnchanged(relative As String, info As FileInfo) As Boolean
             Dim entry As Line = Nothing
             If Not Files.TryGetValue(relative, entry) OrElse Not info.Exists Then Return False
             Return info.Length = entry.Size AndAlso Math.Abs(UnixSeconds(info) - entry.Modified) <= 2
         End Function
 
         Public Sub Adopt(relative As String, info As FileInfo)
-            Files(relative) = New Line With {.Path = relative, .Size = info.Length, .Modified = UnixSeconds(info)}
+            Files(relative) = New Line With {.Path = relative, .Size = info.Length, .Modified = UnixSeconds(info), .Adopted = True}
         End Sub
 
         Public Sub NoteStarted(relative As String)
@@ -89,7 +102,7 @@ Namespace Services
         End Sub
 
         Public Sub NoteFetched(relative As String, info As FileInfo)
-            Adopt(relative, info)
+            Files(relative) = New Line With {.Path = relative, .Size = info.Length, .Modified = UnixSeconds(info)}
             Unfinished.Remove(relative)
             Append(Files(relative))
         End Sub

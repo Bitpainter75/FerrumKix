@@ -903,4 +903,7 @@
   <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
     <value>{1}곡 중 {0}곡을 저장했습니다. 나머지 파일은 모두 변경되지 않았습니다.</value>
   </data>
+  <data name="0_Dateien_lagen_schon_vor_dem_ersten_Abgleich_hi_ece79f2f" xml:space="preserve">
+    <value>첫 동기화 전부터 있던 파일이 {0}개 있습니다. 더 이상 즐겨찾기에 속하지 않지만 그대로 둡니다.</value>
+  </data>
 </root>

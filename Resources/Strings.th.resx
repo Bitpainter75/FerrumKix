@@ -903,4 +903,7 @@
   <data name="0_von_1_Titeln_gespeichert_alle_brigen_Dateien_s_203e1c91" xml:space="preserve">
     <value>บันทึกแล้ว {0} จาก {1} เพลง ไฟล์อื่นทั้งหมดไม่เปลี่ยนแปลง</value>
   </data>
+  <data name="0_Dateien_lagen_schon_vor_dem_ersten_Abgleich_hi_ece79f2f" xml:space="preserve">
+    <value>มีไฟล์ {0} ไฟล์อยู่ที่นี่ก่อนการซิงค์ครั้งแรก ไฟล์เหล่านี้ไม่อยู่ในรายการโปรดแล้วและจะเก็บไว้</value>
+  </data>
 </root>
