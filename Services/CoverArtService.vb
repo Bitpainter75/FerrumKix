@@ -6,6 +6,7 @@ Imports System.Linq
 Imports System.Net.Http
 Imports System.Security.Cryptography
 Imports Avalonia.Media.Imaging
+Imports SkiaSharp
 
 Namespace Services
 
@@ -17,17 +18,21 @@ Namespace Services
     '''
     ''' <para>Gemerkt wird je Datei, denn ein Album mit wechselnden Bildern gibt es. Der Schluessel
     ''' fuer den Ordnerfund ist trotzdem der Ordner, damit dessen Bild nur einmal von der Platte
-    ''' kommt.</para></summary>
+    ''' kommt.</para>
+    '''
+    ''' <para>Gemerkt werden nur die letzten Bilder, und nur so gross, wie die Anwendung sie zeigt:
+    ''' entpackt belegt ein Cover aus 3000 mal 3000 Punkten 36 MB. Wer das volle Bild braucht, nimmt
+    ''' <see cref="LoadFull"/>, <see cref="ReadOriginal"/> oder <see cref="ReadRemoteOriginal"/>.</para></summary>
     Public NotInheritable Class CoverArtService
         Private Sub New()
         End Sub
 
         ' Nebenlaeufig, weil das Laden auf einem Arbeitsfaden laeuft, waehrend die Oberflaeche liest.
-        Private Shared ReadOnly TrackCovers As New ConcurrentDictionary(Of String, Bitmap)(StringComparer.Ordinal)
-        Private Shared ReadOnly FolderCovers As New ConcurrentDictionary(Of String, Bitmap)(StringComparer.Ordinal)
+        Private Shared ReadOnly TrackCovers As New RecentCovers()
+        Private Shared ReadOnly FolderCovers As New RecentCovers()
         Private Shared ReadOnly ArtFiles As New ConcurrentDictionary(Of String, String)(StringComparer.Ordinal)
         ''' <summary>Die Cover gestreamter Titel, nach ihrer Adresse. Siehe <see cref="LoadRemote"/>.</summary>
-        Private Shared ReadOnly RemoteCovers As New ConcurrentDictionary(Of String, Bitmap)(StringComparer.Ordinal)
+        Private Shared ReadOnly RemoteCovers As New RecentCovers()
         ''' <summary>Die ausgelagerten Bilddateien gestreamter Titel, ebenfalls nach ihrer Adresse.</summary>
         Private Shared ReadOnly RemoteArtFiles As New ConcurrentDictionary(Of String, String)(StringComparer.Ordinal)
         Private Shared ReadOnly HttpClient As New HttpClient With {.Timeout = TimeSpan.FromSeconds(12)}
@@ -44,6 +49,45 @@ Namespace Services
         ''' Alben einiger Abende, wenig genug, dass niemand den Ordner bemerkt.</summary>
         Private Const ArtCacheLimit As Integer = 200
 
+        ''' <summary>Die kuerzere Kante, auf die ein Bild fuer die Anzeige entpackt wird: die breiteste
+        ''' Coverspalte (476 Punkte) bei der staerksten Vergroesserung (2,5).</summary>
+        Private Const DisplayEdge As Integer = 1200
+
+        ''' <summary>Die zuletzt gebrauchten Bilder. Was herausfaellt, wird NICHT freigegeben: es kann
+        ''' noch im Fenster stehen. Den Rest erledigt die Speicherbereinigung.</summary>
+        Private NotInheritable Class RecentCovers
+            Private Const Limit As Integer = 6
+            Private ReadOnly _covers As New Dictionary(Of String, Bitmap)(StringComparer.Ordinal)
+            ' Nur die Schluessel mit Bild, das zuletzt gebrauchte hinten. Ein Fehlschlag kostet nichts.
+            Private ReadOnly _order As New List(Of String)()
+
+            Public Function TryGetValue(key As String, ByRef cover As Bitmap) As Boolean
+                SyncLock _covers
+                    If Not _covers.TryGetValue(key, cover) Then Return False
+                    If _order.Remove(key) Then _order.Add(key)
+                    Return True
+                End SyncLock
+            End Function
+
+            Public Sub Store(key As String, cover As Bitmap)
+                SyncLock _covers
+                    _covers(key) = cover
+                    _order.Remove(key)
+                    If cover IsNot Nothing Then _order.Add(key)
+                    If _order.Count <= Limit Then Return
+                    _covers.Remove(_order(0))
+                    _order.RemoveAt(0)
+                End SyncLock
+            End Sub
+
+            Public Sub Forget(key As String)
+                SyncLock _covers
+                    _covers.Remove(key)
+                    _order.Remove(key)
+                End SyncLock
+            End Sub
+        End Class
+
         ''' <summary>Das Bild zu einer Tondatei, oder Nothing. Laeuft ueber Platte und Decoder und
         ''' gehoert deshalb NICHT auf den Anzeigefaden.</summary>
         Public Shared Function Load(filePath As String) As Bitmap
@@ -52,13 +96,36 @@ Namespace Services
             Dim cached As Bitmap = Nothing
             If TrackCovers.TryGetValue(filePath, cached) Then Return cached
 
-            Dim bitmap = LoadEmbedded(filePath)
+            Dim bitmap = LoadEmbedded(filePath, DisplayEdge)
             If bitmap Is Nothing Then bitmap = LoadFromFolder(filePath)
 
             ' Auch ein Fehlschlag wird gemerkt. Sonst sucht die Anwendung bei jedem Wechsel auf
             ' denselben Titel erneut den ganzen Ordner ab, und das kostet bei Netzlaufwerken.
-            TrackCovers(filePath) = bitmap
+            TrackCovers.Store(filePath, bitmap)
             Return bitmap
+        End Function
+
+        ''' <summary>Dasselbe Bild in voller Groesse, fuer den Tag-Bereich: der nennt sein Mass. Es wird
+        ''' nicht gemerkt und gehoert dem Aufrufer, der es freigibt.</summary>
+        Public Shared Function LoadFull(filePath As String) As Bitmap
+            If String.IsNullOrWhiteSpace(filePath) Then Return Nothing
+            Dim bitmap = LoadEmbedded(filePath, Integer.MaxValue)
+            If bitmap IsNot Nothing Then Return bitmap
+            Dim folder = FolderOf(filePath)
+            Return If(String.IsNullOrEmpty(folder), Nothing, FindFolderCover(folder, Integer.MaxValue))
+        End Function
+
+        ''' <summary>Entpackt ein Bild so, dass seine kuerzere Kante hoechstens <paramref name="edge"/>
+        ''' Punkte hat. Vergroessert wird nie.</summary>
+        Private Shared Function Decode(data As Byte(), edge As Integer) As Bitmap
+            Dim width = 0, height = 0
+            Using copy = SKData.CreateCopy(data), codec = SKCodec.Create(copy)
+                If codec IsNot Nothing Then width = codec.Info.Width : height = codec.Info.Height
+            End Using
+            Using stream As New MemoryStream(data)
+                If Math.Min(width, height) <= edge Then Return New Bitmap(stream)
+                Return If(width <= height, Bitmap.DecodeToWidth(stream, edge), Bitmap.DecodeToHeight(stream, edge))
+            End Using
         End Function
 
         ''' <summary>Vergisst die gemerkten Bilder zu einer Datei.
@@ -73,8 +140,7 @@ Namespace Services
         Public Shared Sub Invalidate(ParamArray filePaths As String())
             For Each path In If(filePaths, Array.Empty(Of String)())
                 If String.IsNullOrWhiteSpace(path) Then Continue For
-                Dim cover As Bitmap = Nothing
-                TrackCovers.TryRemove(path, cover)
+                TrackCovers.Forget(path)
                 Dim artFile As String = Nothing
                 ArtFiles.TryRemove(path, artFile)
             Next
@@ -124,9 +190,7 @@ Namespace Services
 
             Dim bitmap As Bitmap
             Try
-                Using stream As New MemoryStream(bytes)
-                    bitmap = New Bitmap(stream)
-                End Using
+                bitmap = Decode(bytes, DisplayEdge)
             Catch ex As Exception
                 DiagnosticLogService.Log("CoverArt.Remote", $"{url}: {ex.Message}")
                 Return (Nothing, artFile)
@@ -134,9 +198,24 @@ Namespace Services
 
             ' Hat ein anderer Faden dasselbe Bild zuerst abgelegt, gilt seines - das eigene wird
             ' dann gleich wieder freigegeben.
-            Dim stored = RemoteCovers.GetOrAdd(url, bitmap)
-            If Not Object.ReferenceEquals(stored, bitmap) Then bitmap.Dispose()
-            Return (stored, artFile)
+            If RemoteCovers.TryGetValue(url, cached) Then
+                bitmap.Dispose()
+                Return (cached, artFile)
+            End If
+            RemoteCovers.Store(url, bitmap)
+            Return (bitmap, artFile)
+        End Function
+
+        ''' <summary>Das Cover eines gestreamten Titels so, wie es der Server liefert, samt Endung. Fuer
+        ''' "Cover speichern unter", siehe <see cref="ReadOriginal"/>.</summary>
+        Public Shared Function ReadRemoteOriginal(url As String) As (Data As Byte(), Extension As String)
+            Try
+                Dim data = HttpClient.GetByteArrayAsync(url).GetAwaiter().GetResult()
+                Return (data, ExtensionForData(data))
+            Catch ex As Exception
+                DiagnosticLogService.Log("CoverArt.Remote", $"{url}: {ex.Message}")
+                Return (Nothing, String.Empty)
+            End Try
         End Function
 
         ''' <summary>Das Titelbild als DATEI, fuer MPRIS: dort geht ein Bild als Adresse hinaus und
@@ -194,13 +273,10 @@ Namespace Services
             Return Path.Combine(baseDir, applicationName)
         End Function
 
-        Private Shared Function LoadEmbedded(filePath As String) As Bitmap
+        Private Shared Function LoadEmbedded(filePath As String, edge As Integer) As Bitmap
             Try
                 Dim picture = ReadEmbeddedPicture(filePath)
-                If picture.Data Is Nothing Then Return Nothing
-                Using stream As New MemoryStream(picture.Data)
-                    Return New Bitmap(stream)
-                End Using
+                Return If(picture.Data Is Nothing, Nothing, Decode(picture.Data, edge))
             Catch ex As Exception
                 DiagnosticLogService.Log("CoverArt.Embedded", $"{filePath}: {ex.Message}")
                 Return Nothing
@@ -323,17 +399,15 @@ Namespace Services
             Dim cached As Bitmap = Nothing
             If FolderCovers.TryGetValue(folder, cached) Then Return cached
 
-            Dim bitmap = FindFolderCover(folder)
-            FolderCovers(folder) = bitmap
+            Dim bitmap = FindFolderCover(folder, DisplayEdge)
+            FolderCovers.Store(folder, bitmap)
             Return bitmap
         End Function
 
-        Private Shared Function FindFolderCover(folder As String) As Bitmap
+        Private Shared Function FindFolderCover(folder As String, edge As Integer) As Bitmap
             For Each candidate In FolderCoverCandidates(folder)
                 Try
-                    Using stream = File.OpenRead(candidate)
-                        Return New Bitmap(stream)
-                    End Using
+                    Return Decode(File.ReadAllBytes(candidate), edge)
                 Catch ex As Exception
                     DiagnosticLogService.Log("CoverArt.Folder", $"{candidate}: {ex.Message}")
                 End Try

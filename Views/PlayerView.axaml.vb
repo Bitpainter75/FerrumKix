@@ -243,8 +243,8 @@ Namespace Views
         End Sub
 
         ''' <summary>Speichert das Cover des laufenden Titels. Die Bilddaten kommen aus der Datei
-        ''' bzw. ihrem Ordner, so wie sie dort liegen; ein Stream-Cover ohne Datei geht als PNG
-        ''' des angezeigten Bildes hinaus.</summary>
+        ''' bzw. ihrem Ordner, so wie sie dort liegen, bei einem Stream vom Server. Antwortet der
+        ''' nicht, geht das angezeigte Bild als PNG hinaus.</summary>
         Private Async Sub OnSaveCurrentCoverClick(sender As Object, e As RoutedEventArgs)
             Dim viewModel = Me.ViewModel
             Dim cover = viewModel?.CurrentCover
@@ -252,7 +252,9 @@ Namespace Views
             Dim track = viewModel.CurrentTrack
             Try
                 Dim path = track?.FilePath
-                Dim original = Await System.Threading.Tasks.Task.Run(Function() CoverArtService.ReadOriginal(path))
+                Dim remoteUrl = track?.RemoteCoverUrl
+                Dim original = Await System.Threading.Tasks.Task.Run(
+                    Function() If(String.IsNullOrWhiteSpace(remoteUrl), CoverArtService.ReadOriginal(path), CoverArtService.ReadRemoteOriginal(remoteUrl)))
                 Dim name = If(track Is Nothing OrElse String.IsNullOrWhiteSpace(track.Album), "Cover", track.Album)
                 If Await CoverSaveDialog.SaveAsync(Me, original.Data, original.Extension, cover, name) Then
                     viewModel.StatusText = LocalizationService.T("Cover gespeichert.")

@@ -57,21 +57,24 @@ Namespace Views
             _chosenBytes = Nothing
             _firstPath = first?.FilePath
             _coverName = If(first Is Nothing, String.Empty, first.Album)
-            ShowBitmap(Nothing, ownsIt:=False)
+            ShowBitmap(Nothing)
             If first Is Nothing Then Return
             LoadEmbeddedCoverAsync(first.FilePath)
         End Sub
 
         ''' <summary>Das eingebettete Bild des ersten Titels. Ueber Platte und Decoder, also nicht
-        ''' auf dem Anzeigefaden; das Ergebnis gehoert dem Zwischenspeicher und wird hier nur
-        ''' gezeigt, nicht freigegeben.</summary>
+        ''' auf dem Anzeigefaden. In voller Groesse, denn darunter steht sein Mass.</summary>
         Private Async Sub LoadEmbeddedCoverAsync(filePath As String)
             Try
-                Dim bitmap = Await Task.Run(Function() CoverArtService.Load(filePath))
+                Dim bitmap = Await Task.Run(Function() CoverArtService.LoadFull(filePath))
                 If bitmap Is Nothing Then Return
                 ' Ein inzwischen abgelegtes Bild ist das genauere: es wird nicht wieder verdraengt.
-                If _ownsCover Then Return
-                ShowBitmap(bitmap, ownsIt:=False)
+                ' Und inzwischen koennen andere Dateien an der Reihe sein.
+                If _chosenBytes IsNot Nothing OrElse Not String.Equals(filePath, _firstPath, StringComparison.Ordinal) Then
+                    bitmap.Dispose()
+                    Return
+                End If
+                ShowBitmap(bitmap)
             Catch ex As Exception
                 DiagnosticLogService.LogException("TagCover.Load", ex)
             End Try
@@ -157,19 +160,17 @@ Namespace Views
                 preview = New Bitmap(stream)
             End Using
             _chosenBytes = bytes
-            ShowBitmap(preview, ownsIt:=True, fileSize:=bytes.LongLength)
+            ShowBitmap(preview, bytes.LongLength)
             RaiseEvent CoverChosen(bytes, sourceName)
         End Sub
 
         ''' <summary>Zeigt ein Bild und darunter sein Mass. Die Punktzahl ist beim Taggen die
         ''' wichtigste Angabe: aus ihr ergibt sich, ob das Bild ueberhaupt genug hergibt fuer
         ''' die eingestellte Kantenlaenge oder ob es dafuer hochgerechnet wuerde.</summary>
-        Private Sub ShowBitmap(bitmap As Bitmap, ownsIt As Boolean, Optional fileSize As Long = 0)
+        Private Sub ShowBitmap(bitmap As Bitmap, Optional fileSize As Long = 0)
             Dim image = FindControl(Of Image)("CoverImage")
             Dim previous = TryCast(image.Source, Bitmap)
-            Dim previousOwned = _ownsCover
             image.Source = bitmap
-            _ownsCover = ownsIt
             FindControl(Of MenuItem)("SaveCoverMenuItem").IsEnabled = bitmap IsNot Nothing
             Dim parts As New List(Of String)()
             If bitmap IsNot Nothing Then parts.Add($"{bitmap.PixelSize.Width} × {bitmap.PixelSize.Height}")
@@ -184,17 +185,12 @@ Namespace Views
             Dim measured = String.Join(" · ", parts)
             FindControl(Of TextBlock)("SizeText").Text = measured
             RaiseEvent CoverMeasured(measured)
-            ' Nur ein selbst geladenes Bild darf freigegeben werden; das eingebettete gehoert dem
-            ' Zwischenspeicher des Coverdienstes. Und erst im naechsten Durchgang: das alte Bild
-            ' kann im laufenden Zeichendurchgang noch haengen.
-            If previous IsNot Nothing AndAlso previousOwned AndAlso Not Object.ReferenceEquals(previous, bitmap) Then
+            ' Freigegeben wird erst im naechsten Durchgang: das alte Bild kann im laufenden
+            ' Zeichendurchgang noch haengen.
+            If previous IsNot Nothing AndAlso Not Object.ReferenceEquals(previous, bitmap) Then
                 Dispatcher.UIThread.Post(Sub() previous.Dispose(), DispatcherPriority.Background)
             End If
         End Sub
-
-        ''' <summary>Ob das gezeigte Bild dieser Spalte gehoert (abgelegt) oder dem Zwischenspeicher
-        ''' des Coverdienstes (eingebettet). Nur das eigene darf freigegeben werden.</summary>
-        Private _ownsCover As Boolean
 
         ''' <summary>Die Daten eines gewaehlten oder gefundenen Bildes, fuer "Cover speichern
         ''' unter". Nothing, solange das eingebettete Bild des ersten Titels zu sehen ist.</summary>
