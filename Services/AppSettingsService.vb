@@ -267,9 +267,20 @@ Namespace Services
                 Return loaded
             Catch ex As Exception
                 DiagnosticLogService.LogException("Settings.Load", ex)
+                SetAside(SettingsPath)
                 Return New AppSettings()
             End Try
         End Function
+
+        ''' <summary>Legt eine Datei, die sich nicht lesen liess, als .bak daneben. Das naechste
+        ''' Speichern ueberschriebe sie sonst, und mit ihr alles, was von Hand noch zu retten ist.</summary>
+        Friend Shared Sub SetAside(filePath As String)
+            Try
+                File.Move(filePath, filePath & ".bak", overwrite:=True)
+            Catch ex As Exception
+                DiagnosticLogService.LogException("Settings.SetAside", ex)
+            End Try
+        End Sub
 
         Public Shared Sub NormalizeLyrionServers(settings As AppSettings)
             If settings.LyrionServers Is Nothing Then settings.LyrionServers = New List(Of LyrionServerProfile)()

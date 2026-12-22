@@ -36,6 +36,7 @@ Namespace Services
                 Return If(loaded, New List(Of Track)())
             Catch ex As Exception
                 DiagnosticLogService.LogException("Playlist.Load", ex)
+                AppSettingsService.SetAside(PlaylistPath)
                 Return New List(Of Track)()
             End Try
         End Function
