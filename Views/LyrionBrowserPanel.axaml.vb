@@ -657,14 +657,14 @@ Namespace Views
   ''' <summary>Stellt eine Rueckfrage des laufenden Abgleichs. Der Dienst fragt aus einem
   ''' Hintergrundfaden, der Dialog gehoert dem Oberflaechenfaden. Gefragt wird ueber das
   ''' Fenstermodell und nicht ueber dieses Panel: das kann bis dahin laengst geschlossen sein.</summary>
-  Private Shared Function AskFromBackground(viewModel As MainWindowViewModel, question As LyrionFavoriteSyncService.Question) As Threading.Tasks.Task(Of Boolean)
-   If viewModel Is Nothing Then Return Threading.Tasks.Task.FromResult(False)
-   Dim answer As New Threading.Tasks.TaskCompletionSource(Of Boolean)(Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously)
+  Private Shared Function AskFromBackground(viewModel As MainWindowViewModel, question As LyrionFavoriteSyncService.Question) As Threading.Tasks.Task(Of Boolean?)
+   If viewModel Is Nothing Then Return Threading.Tasks.Task.FromResult(Of Boolean?)(False)
+   Dim answer As New Threading.Tasks.TaskCompletionSource(Of Boolean?)(Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously)
    Avalonia.Threading.Dispatcher.UIThread.Post(
     Async Sub()
      Try
-      answer.TrySetResult(Await viewModel.ShowConfirmWhenFreeAsync(question.Title, question.Message, question.Details,
-                                                                   question.ConfirmText, LocalizationService.T("Abbrechen")))
+      answer.TrySetResult(Await viewModel.ShowDecisionWhenFreeAsync(question.Title, question.Message, question.Details, question.ConfirmText,
+                                                                    LocalizationService.T("Dateien behalten"), LocalizationService.T("Abgleich abbrechen")))
      Catch ex As Exception
       DiagnosticLogService.LogException("Lyrion.Sync.Ask", ex)
       answer.TrySetResult(False)

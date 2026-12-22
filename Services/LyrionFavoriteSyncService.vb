@@ -155,8 +155,9 @@ Namespace Services
 
         ''' <summary>Startet den Abgleich, oder bricht den laufenden ab. EIN Knopf, EIN Lauf.</summary>
         ''' <param name="ask">Stellt die Rueckfragen vor dem Entfernen und Ersetzen. Wird von einem
-        ''' Hintergrundfaden aus gerufen. Fehlt sie, gilt jede Frage als verneint.</param>
-        Public Shared Sub Toggle(ask As Func(Of Question, Task(Of Boolean)))
+        ''' Hintergrundfaden aus gerufen. True heisst ja, False behalten und weitermachen, Nothing den
+        ''' ganzen Lauf abbrechen. Fehlt sie, gilt jede Frage als verneint.</param>
+        Public Shared Sub Toggle(ask As Func(Of Question, Task(Of Boolean?)))
             ' Nur der eigene Vorgang wird abgebrochen: der Abgleichknopf soll kein Durchsuchen
             ' der Serverbibliothek beenden.
             If LyrionTaskState.RequestCancel(LyrionTaskState.Kind.Sync,
@@ -297,7 +298,7 @@ Namespace Services
         ''' <summary>Der ganze Lauf mit seinen Meldungen. Faengt ALLES: ein Fehlschlag darf hier
         ''' nicht als unbeachtete Ausnahme eines Hintergrundfadens enden, sondern gehoert in die
         ''' Statuszeile.</summary>
-        Private Shared Async Function RunOnceAsync(server As LyrionServerProfile, ask As Func(Of Question, Task(Of Boolean)),
+        Private Shared Async Function RunOnceAsync(server As LyrionServerProfile, ask As Func(Of Question, Task(Of Boolean?)),
                                                    token As CancellationToken) As Task
             SyncLock UnresolvedGate
                 _unresolved.Clear()
@@ -353,8 +354,8 @@ Namespace Services
                                   "Abgleich abgebrochen: {0} geholt ({1}), {2} entfernt.",
                                   "Abgleich fertig: {0} geholt ({1}), {2} entfernt.")
                 SetStatus(WithNotes(LocalizationService.Format(template, result.Fetched, FormatBytes(result.BytesFetched), result.Removed), plan, result, keptExisting, keptObsolete))
-            Catch ex As OperationCanceledException When token.IsCancellationRequested
-                ' Abgebrochen, bevor der Plan stand - geholt wurde dann noch nichts.
+            Catch ex As OperationCanceledException When token.IsCancellationRequested OrElse TypeOf ex Is SyncDeclinedException
+                ' Abgebrochen, bevor der Plan stand oder bei einer Rueckfrage - geholt wurde dann noch nichts.
                 SetStatus(LocalizationService.T("Abgleich abgebrochen."))
             Catch ex As OperationCanceledException
                 ' KEIN Abbruch: HttpClient meldet sein eigenes Zeitlimit als abgebrochenen Vorgang.
@@ -394,8 +395,17 @@ Namespace Services
             Return text
         End Function
 
-        Private Shared Async Function AskAsync(ask As Func(Of Question, Task(Of Boolean)), question As Question) As Task(Of Boolean)
-            Return ask IsNot Nothing AndAlso Await ask(question)
+        ''' <summary>Eine Rueckfrage wurde mit Abbrechen beantwortet. Bis dahin ist nichts geholt und
+        ''' nichts geloescht.</summary>
+        Private NotInheritable Class SyncDeclinedException
+            Inherits OperationCanceledException
+        End Class
+
+        Private Shared Async Function AskAsync(ask As Func(Of Question, Task(Of Boolean?)), question As Question) As Task(Of Boolean)
+            If ask Is Nothing Then Return False
+            Dim answer = Await ask(question)
+            If Not answer.HasValue Then Throw New SyncDeclinedException()
+            Return answer.Value
         End Function
 
         Private Shared Function AdoptedNote(plan As SyncPlan) As String

@@ -20,13 +20,14 @@ Namespace ViewModels
     ''' Schluessel mehr.</para></summary>
     Partial Public NotInheritable Class MainWindowViewModel
 
-        Private _dialogCompletion As TaskCompletionSource(Of Boolean)
+        Private _dialogCompletion As TaskCompletionSource(Of Boolean?)
         Private _dialogNeedsClick As Boolean
         Private _dialogTitle As String = String.Empty
         Private _dialogMessage As String = String.Empty
         Private _dialogDetails As String = String.Empty
         Private _dialogConfirmText As String = String.Empty
         Private _dialogCancelText As String = String.Empty
+        Private _dialogDeclineText As String = String.Empty
         Private _dialogChoices As New List(Of String)()
         Private _dialogSelectedChoice As Integer = -1
 
@@ -97,6 +98,23 @@ Namespace ViewModels
             End Set
         End Property
 
+        ''' <summary>Der dritte Knopf, wenn Nein und Abbrechen Verschiedenes heissen. Meist leer, dann
+        ''' steht er nicht da.</summary>
+        Public Property DialogDeclineText As String
+            Get
+                Return _dialogDeclineText
+            End Get
+            Private Set(value As String)
+                If SetField(_dialogDeclineText, value) Then RaisePropertyChanged(NameOf(HasDialogDecline))
+            End Set
+        End Property
+
+        Public ReadOnly Property HasDialogDecline As Boolean
+            Get
+                Return _dialogDeclineText.Length > 0
+            End Get
+        End Property
+
         ''' <summary>Die Moeglichkeiten, wenn nicht nur ja oder nein zur Wahl steht. Leer heisst:
         ''' eine gewoehnliche Sicherheitsabfrage.</summary>
         Public ReadOnly Property DialogChoices As IReadOnlyList(Of String)
@@ -145,8 +163,14 @@ Namespace ViewModels
 
         ''' <summary>Fragt nach und wartet auf die Antwort. True heisst: der Nutzer hat den
         ''' bestaetigenden Knopf gedrueckt.</summary>
-        Public Function ShowConfirmAsync(title As String, message As String, details As String,
-                                         confirmText As String, cancelText As String) As Task(Of Boolean)
+        Public Async Function ShowConfirmAsync(title As String, message As String, details As String,
+                                               confirmText As String, cancelText As String) As Task(Of Boolean)
+            Return If(Await OpenDialog(title, message, details, confirmText, String.Empty, cancelText), False)
+        End Function
+
+        ''' <summary>Oeffnet die Frage. True heisst ja, False nein, Nothing abgebrochen.</summary>
+        Private Function OpenDialog(title As String, message As String, details As String, confirmText As String,
+                                    declineText As String, cancelText As String) As Task(Of Boolean?)
             ' Eine noch offene Frage wird verneint, nicht stehen gelassen: sonst wartete ihr
             ' Aufrufer fuer immer auf eine Antwort, die niemand mehr geben kann.
             _dialogCompletion?.TrySetResult(False)
@@ -156,8 +180,9 @@ Namespace ViewModels
             DialogMessage = message
             DialogDetails = details
             DialogConfirmText = confirmText
+            DialogDeclineText = declineText
             DialogCancelText = cancelText
-            _dialogCompletion = New TaskCompletionSource(Of Boolean)()
+            _dialogCompletion = New TaskCompletionSource(Of Boolean?)()
             RaisePropertyChanged(NameOf(IsDialogOpen))
             Return _dialogCompletion.Task
         End Function
@@ -167,13 +192,20 @@ Namespace ViewModels
         ''' offene Frage beantwortet ist, statt sie zu verneinen.</summary>
         Public Async Function ShowConfirmWhenFreeAsync(title As String, message As String, details As String,
                                                        confirmText As String, cancelText As String) As Task(Of Boolean)
+            Return If(Await ShowDecisionWhenFreeAsync(title, message, details, confirmText, String.Empty, cancelText), False)
+        End Function
+
+        ''' <summary>Wie <see cref="ShowConfirmWhenFreeAsync"/>, aber mit einem eigenen Knopf fuer Nein.
+        ''' Nothing heisst: abgebrochen.</summary>
+        Public Async Function ShowDecisionWhenFreeAsync(title As String, message As String, details As String, confirmText As String,
+                                                        declineText As String, cancelText As String) As Task(Of Boolean?)
             While _dialogCompletion IsNot Nothing
                 Await _dialogCompletion.Task
                 ' Verdraengt eine andere Frage die offene, laeuft es hier weiter, BEVOR die neue
                 ' eingetragen ist. Ohne diese Runde kreiste die Schleife um die schon beantwortete.
                 Await Task.Yield()
             End While
-            Dim answer = ShowConfirmAsync(title, message, details, confirmText, cancelText)
+            Dim answer = OpenDialog(title, message, details, confirmText, declineText, cancelText)
             _dialogNeedsClick = True
             Return Await answer
         End Function
@@ -182,11 +214,15 @@ Namespace ViewModels
             CompleteDialog(True)
         End Sub
 
-        Public Sub CancelDialog()
+        Public Sub DeclineDialog()
             CompleteDialog(False)
         End Sub
 
-        Private Sub CompleteDialog(answer As Boolean)
+        Public Sub CancelDialog()
+            CompleteDialog(Nothing)
+        End Sub
+
+        Private Sub CompleteDialog(answer As Boolean?)
             Dim completion = _dialogCompletion
             If completion Is Nothing Then Return
             _dialogCompletion = Nothing

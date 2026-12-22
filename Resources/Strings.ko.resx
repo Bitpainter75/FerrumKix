@@ -906,4 +906,7 @@
   <data name="0_Dateien_lagen_schon_vor_dem_ersten_Abgleich_hi_ece79f2f" xml:space="preserve">
     <value>첫 동기화 전부터 있던 파일이 {0}개 있습니다. 더 이상 즐겨찾기에 속하지 않지만 그대로 둡니다.</value>
   </data>
+  <data name="Dateien_behalten_5d8b5719" xml:space="preserve">
+    <value>파일 유지</value>
+  </data>
 </root>

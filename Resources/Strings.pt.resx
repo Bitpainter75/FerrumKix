@@ -906,4 +906,7 @@
   <data name="0_Dateien_lagen_schon_vor_dem_ersten_Abgleich_hi_ece79f2f" xml:space="preserve">
     <value>{0} ficheiros já estavam aqui antes da primeira sincronização. Já não pertencem aos favoritos e são mantidos.</value>
   </data>
+  <data name="Dateien_behalten_5d8b5719" xml:space="preserve">
+    <value>Manter ficheiros</value>
+  </data>
 </root>

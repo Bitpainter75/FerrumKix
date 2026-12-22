@@ -60,6 +60,8 @@
                             HorizontalAlignment="Right" Margin="0,20,0,0">
                     <Button Classes="ghost no-translate" Content="{Binding DialogCancelText}"
                             Click="OnCancelClick"/>
+                    <Button Classes="ghost no-translate" Content="{Binding DialogDeclineText}"
+                            IsVisible="{Binding HasDialogDecline}" Click="OnDeclineClick"/>
                     <Button Classes="no-translate" Content="{Binding DialogConfirmText}"
                             Click="OnConfirmClick"/>
                 </StackPanel>

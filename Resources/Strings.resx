@@ -1137,4 +1137,7 @@
   <data name="0_Dateien_lagen_schon_vor_dem_ersten_Abgleich_hi_ece79f2f" xml:space="preserve">
     <value>{0} files were already here before the first sync. They are no longer favorites and will be kept.</value>
   </data>
+  <data name="Dateien_behalten_5d8b5719" xml:space="preserve">
+    <value>Keep files</value>
+  </data>
 </root>

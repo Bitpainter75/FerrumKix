@@ -18,6 +18,10 @@ Namespace Views
             TryCast(DataContext, MainWindowViewModel)?.ConfirmDialog()
         End Sub
 
+        Private Sub OnDeclineClick(sender As Object, e As RoutedEventArgs)
+            TryCast(DataContext, MainWindowViewModel)?.DeclineDialog()
+        End Sub
+
         Private Sub OnCancelClick(sender As Object, e As RoutedEventArgs)
             TryCast(DataContext, MainWindowViewModel)?.CancelDialog()
         End Sub

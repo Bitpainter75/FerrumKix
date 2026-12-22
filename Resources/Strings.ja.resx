@@ -906,4 +906,7 @@
   <data name="0_Dateien_lagen_schon_vor_dem_ersten_Abgleich_hi_ece79f2f" xml:space="preserve">
     <value>最初の同期より前からあったファイルが {0} 個あります。お気に入りには含まれなくなりましたが、そのまま残します。</value>
   </data>
+  <data name="Dateien_behalten_5d8b5719" xml:space="preserve">
+    <value>ファイルを残す</value>
+  </data>
 </root>
