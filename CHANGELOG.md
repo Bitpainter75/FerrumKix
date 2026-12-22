@@ -1,5 +1,48 @@
 # Changelog
 
+## Unreleased
+
+- The favorites sync only removes files that an earlier sync put into the target folder, and asks
+  first, naming the number and the folder. Files of your own always stay; the status line says how
+  many there are.
+- The favorites sync stops without changing anything if the server returns no or only some tracks,
+  has none for a favorite album, or is scanning. It no longer follows linked folders, asks before
+  replacing a file that is not its own, and stays with the server it was started for; the same goes
+  for removing all favorites.
+- An M3U no longer changes the sync target by itself; FerrumKix shows the folder and asks.
+- Questions that open by themselves need a click; Enter no longer confirms them while you are
+  typing.
+- The converter no longer deletes originals in the folder for temporary files and refuses a target
+  that is one of its own sources, also through a link or a different spelling.
+- If a conversion fails or is cancelled, an existing file with the same name stays as it was and no
+  incomplete file is left.
+- Conversions with the same name in one run are numbered instead of overwriting each other.
+- Merging works with an apostrophe in the folder or file name.
+- The tag editor no longer damages music files when the disk is full, the computer crashes or a
+  drive is unplugged. It writes a copy first and swaps it in only when it is complete; when the disk
+  is full, saving stops with a message and the remaining files stay as they are.
+- The tag editor renames a file when only upper and lower case change, also on network shares and
+  drives that do not tell them apart. Before, it said that the target file already exists.
+- Files that were already in the target folder before the first favorites sync are never deleted,
+  and only replaced after asking.
+- A track that cannot be fetched no longer keeps the favorites sync from removing outdated files,
+  and leaves no partial file behind.
+- The favorites sync no longer fetches tracks on FAT drives, such as many USB sticks, again every
+  time.
+- Cancel in a question of the favorites sync now stops the whole sync. "Keep files" continues
+  without deleting or replacing anything.
+- A playlist that refers to itself, or to another one in a circle, no longer crashes FerrumKix.
+  Playlists inside a playlist are skipped, and one that cannot be read shows a message.
+- The current list is only replaced when the loaded playlist contains tracks that exist.
+- Saving a playlist can no longer destroy the old file when the disk is full. File names that start
+  with "#" or a space survive saving and loading.
+- Much lower memory use when listening through many albums with large covers.
+- Media keys: Pause now pauses the Lyrion device you are controlling.
+- After controlling a Lyrion device, your own volume and the position in your last track are back.
+- Audio CD: swapping discs quickly no longer puts the titles of the old disc on the new one.
+- Lyrion: opening two albums quickly always shows the second one.
+- A damaged settings or playlist file is kept as `.bak` instead of being overwritten.
+
 ## 0.9.12
 
 - FerrumKix can be used in a web browser, as FerrumPix can. It is the same application with
